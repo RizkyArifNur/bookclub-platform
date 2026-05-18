@@ -7,7 +7,293 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Placeholder model - will be replaced in Phase 2
-model Placeholder {
-  id Int @id @default(autoincrement())
+// ── Enums ─────────────────────────────────────────────────────────────────────
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  FROZEN
+  BANNED
+}
+
+enum StoryType {
+  CERPEN
+  PUISI
+  ESAI
+  LAINNYA
+}
+
+enum StoryStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+}
+
+enum EventStatus {
+  UPCOMING
+  PAST
+  CANCELLED
+}
+
+enum ReportTarget {
+  STORY
+  COMMENT
+  USER
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+enum AdminActionType {
+  BAN_USER
+  FREEZE_USER
+  ACTIVATE_USER
+  HIDE_STORY
+  SHOW_STORY
+  DELETE_COMMENT
+}
+
+enum NotificationType {
+  COMMENT
+  HIGHLIGHT_COMMENT
+  REACTION
+  FOLLOW
+  NEW_EVENT
+  EVENT_REMINDER
+}
+
+enum StoryCommentReaction {
+  INDAH
+  MEMBUKA
+  HANGAT
+  MEMBUAT_BERPIKIR
+  PILU
+}
+
+enum HighlightCommentReaction {
+  RESONANSI
+  TERCERAHKAN
+  CINTA
+  PERTANYAAN
+  PILU
+}
+
+// ── User ──────────────────────────────────────────────────────────────────────
+
+model User {
+  id        String     @id @default(uuid())
+  googleId  String     @unique
+  email     String     @unique
+  name      String
+  avatarUrl String?
+  bio       String?
+  kecamatan String?
+  role      Role       @default(MEMBER)
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  bookReads         BookRead[]
+  stories           Story[]            @relation("AuthorStories")
+  storyReactions    StoryReaction[]
+  storyReads        StoryRead[]
+  storyComments     StoryComment[]
+  highlights        Highlight[]
+  highlightComments HighlightComment[]
+  eventRsvps        EventRsvp[]
+  createdEvents     Event[]
+  reports           Report[]           @relation("ReporterReports")
+  adminActions      AdminAction[]      @relation("AdminActions")
+  notifications     Notification[]     @relation("ReceiverNotifications")
+  following         UserFollow[]       @relation("Follower")
+  followers         UserFollow[]       @relation("Following")
+}
+
+model BookRead {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  author    String
+  rating    Int
+  year      Int?
+  createdAt DateTime @default(now())
+}
+
+model UserFollow {
+  followerId  String
+  followingId String
+  follower    User     @relation("Follower",  fields: [followerId],  references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+// ── Story ─────────────────────────────────────────────────────────────────────
+
+model Story {
+  id          String      @id @default(uuid())
+  authorId    String
+  author      User        @relation("AuthorStories", fields: [authorId], references: [id], onDelete: Cascade)
+  title       String
+  content     String      @db.Text
+  type        StoryType   @default(CERPEN)
+  status      StoryStatus @default(DRAFT)
+  readMinutes Int         @default(1)
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  reactions     StoryReaction[]
+  reads         StoryRead[]
+  comments      StoryComment[]
+  highlights    Highlight[]
+  adminActions  AdminAction[]  @relation("StoryAdminActions")
+  notifications Notification[]
+}
+
+model StoryReaction {
+  userId    String
+  storyId   String
+  user      User     @relation(fields: [userId],  references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, storyId])
+}
+
+model StoryRead {
+  userId    String
+  storyId   String
+  user      User     @relation(fields: [userId],  references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  readAt    DateTime @default(now())
+
+  @@id([userId, storyId])
+}
+
+model StoryComment {
+  id        String                @id @default(uuid())
+  storyId   String
+  userId    String
+  story     Story                 @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User                  @relation(fields: [userId],  references: [id], onDelete: Cascade)
+  content   String?               @db.Text
+  reaction  StoryCommentReaction?
+  parentId  String?
+  parent    StoryComment?         @relation("StoryCommentReplies", fields: [parentId], references: [id])
+  replies   StoryComment[]        @relation("StoryCommentReplies")
+  createdAt DateTime              @default(now())
+}
+
+model Highlight {
+  id          String   @id @default(uuid())
+  storyId     String
+  userId      String
+  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId],  references: [id], onDelete: Cascade)
+  startOffset Int
+  endOffset   Int
+  text        String   @db.Text
+  isEdited    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  comments      HighlightComment[]
+  notifications Notification[]
+}
+
+model HighlightComment {
+  id          String                    @id @default(uuid())
+  highlightId String
+  userId      String
+  highlight   Highlight                 @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  user        User                      @relation(fields: [userId],      references: [id], onDelete: Cascade)
+  content     String?                   @db.Text
+  reaction    HighlightCommentReaction?
+  parentId    String?
+  parent      HighlightComment?         @relation("HighlightCommentReplies", fields: [parentId], references: [id])
+  replies     HighlightComment[]        @relation("HighlightCommentReplies")
+  createdAt   DateTime                  @default(now())
+}
+
+// ── Event ─────────────────────────────────────────────────────────────────────
+
+model Event {
+  id          String      @id @default(uuid())
+  createdById String
+  createdBy   User        @relation(fields: [createdById], references: [id])
+  title       String
+  description String      @db.Text
+  location    String
+  posterUrl   String?
+  startTime   DateTime
+  maxRsvp     Int?
+  status      EventStatus @default(UPCOMING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  rsvps         EventRsvp[]
+  notifications Notification[]
+}
+
+model EventRsvp {
+  id                 String   @id @default(uuid())
+  eventId            String
+  userId             String
+  event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user               User     @relation(fields: [userId],  references: [id], onDelete: Cascade)
+  bookToBring        String?
+  departureKecamatan String?
+  createdAt          DateTime @default(now())
+
+  @@unique([eventId, userId])
+}
+
+// ── Admin / Notifications ──────────────────────────────────────────────────────
+
+model Report {
+  id         String       @id @default(uuid())
+  reporterId String
+  reporter   User         @relation("ReporterReports", fields: [reporterId], references: [id])
+  targetType ReportTarget
+  targetId   String
+  reason     String
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+}
+
+model AdminAction {
+  id            String          @id @default(uuid())
+  adminId       String
+  admin         User            @relation("AdminActions", fields: [adminId], references: [id])
+  targetUserId  String?
+  targetStoryId String?
+  targetStory   Story?          @relation("StoryAdminActions", fields: [targetStoryId], references: [id])
+  action        AdminActionType
+  reason        String?
+  createdAt     DateTime        @default(now())
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String
+  actorId     String?
+  user        User             @relation("ReceiverNotifications", fields: [userId],  references: [id], onDelete: Cascade)
+  type        NotificationType
+  storyId     String?
+  story       Story?           @relation(fields: [storyId],     references: [id], onDelete: Cascade)
+  highlightId String?
+  highlight   Highlight?       @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  eventId     String?
+  event       Event?           @relation(fields: [eventId],     references: [id], onDelete: Cascade)
+  read        Boolean          @default(false)
+  createdAt   DateTime         @default(now())
 }
