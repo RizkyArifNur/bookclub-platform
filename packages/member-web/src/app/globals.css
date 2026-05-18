@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --paper:     #f5e9d8;
+  --paper-2:   #ede0cc;
+  --paper-3:   #e8d4bb;
+  --ink:       #1f1611;
+  --ink-soft:  #3d2b1f;
+  --ink-mute:  #6b4f3a;
+  --ink-faint: #9c7a62;
+  --brick:     #8b3a2a;
+  --gold:      #e8c97a;
+  --border:    rgba(31, 22, 17, 0.12);
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Lora', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.masthead {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+}
+
+.smallcaps {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rule {
+  border: none;
+  border-top: 1px solid var(--ink);
+  margin: 0;
+}
+
+.rule-thin {
+  border: none;
+  border-top: 0.5px solid var(--border);
+  margin: 0;
+}
