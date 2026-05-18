@@ -1,0 +1,10 @@
+{
+  "name": "bookclub-platform",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev:backend": "cd packages/backend && bun run dev",
+    "dev:member": "cd packages/member-web && bun run dev",
+    "dev:admin": "cd packages/admin-web && bun run dev"
+  }
+}
