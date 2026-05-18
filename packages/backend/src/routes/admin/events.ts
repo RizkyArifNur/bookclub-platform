@@ -24,8 +24,9 @@ adminEventRoutes.get('/', async (c) => {
 })
 
 adminEventRoutes.post('/', zValidator('json', eventSchema), async (c) => {
+  const { startTime, ...rest } = c.req.valid('json')
   const event = await prisma.event.create({
-    data: { ...c.req.valid('json'), createdById: (c as any).get('userId'), startTime: new Date(c.req.valid('json').startTime) },
+    data: { ...rest, startTime: new Date(startTime), createdById: (c as any).get('userId') },
   })
   return c.json(event, 201)
 })

@@ -27,16 +27,22 @@ adminUserRoutes.get('/', async (c) => {
 })
 
 adminUserRoutes.get('/:id', async (c) => {
-  const user = await prisma.user.findUnique({
-    where:   { id: c.req.param('id') },
-    include: {
-      stories:      { select: { id: true, title: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' } },
-      adminActions: { orderBy: { createdAt: 'desc' }, take: 20 },
-      reports:      { where: { targetType: 'USER' }, orderBy: { createdAt: 'desc' } },
-    },
-  })
+  const userId = c.req.param('id')
+  const [user, targetedReports] = await Promise.all([
+    prisma.user.findUnique({
+      where:   { id: userId },
+      include: {
+        stories:      { select: { id: true, title: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' } },
+        adminActions: { orderBy: { createdAt: 'desc' }, take: 20 },
+      },
+    }),
+    prisma.report.findMany({
+      where:   { targetType: 'USER', targetId: userId },
+      orderBy: { createdAt: 'desc' },
+    }),
+  ])
   if (!user) return c.notFound()
-  return c.json(user)
+  return c.json({ ...user, targetedReports })
 })
 
 adminUserRoutes.patch(
