@@ -132,7 +132,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         <CommentComposer
           type={composerMode}
           highlightText={composerMode === 'highlight' ? pendingSelection?.text : undefined}
-          onSubmit={body => addComment.mutateAsync({ storyId: id, ...body })}
+          onSubmit={body => addComment.mutateAsync({ storyId: id, ...body }).then(() => {})}
           onClose={() => { setComposerMode(null); setPending(null) }}
         />
       )}
