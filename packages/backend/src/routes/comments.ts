@@ -13,6 +13,11 @@ const commentSchema = z.object({
 }).refine(d => d.content || d.reaction, { message: 'content or reaction required' })
 
 commentRoutes.get('/:id/comments', async (c) => {
+  const story = await prisma.story.findUnique({
+    where: { id: c.req.param('id') }, select: { status: true },
+  })
+  if (!story || story.status === 'HIDDEN') return c.notFound()
+
   const comments = await prisma.storyComment.findMany({
     where:   { storyId: c.req.param('id'), parentId: null },
     include: {

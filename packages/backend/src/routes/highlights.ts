@@ -7,6 +7,11 @@ import { requireAuth, requireActive } from '../middleware/auth'
 export const highlightRoutes = new Hono()
 
 highlightRoutes.get('/:id/highlights', async (c) => {
+  const story = await prisma.story.findUnique({
+    where: { id: c.req.param('id') }, select: { status: true },
+  })
+  if (!story || story.status === 'HIDDEN') return c.notFound()
+
   const highlights = await prisma.highlight.findMany({
     where:   { storyId: c.req.param('id') },
     include: {
