@@ -23,7 +23,7 @@ export function useAdminStories(params: { status?: string; page?: number }) {
 }
 
 export function useAdminStory(id: string) {
-  return useQuery<AdminStory & { content: string }>({
+  return useQuery<AdminStory & { content: Record<string, unknown> }>({
     queryKey: ['admin', 'stories', id],
     queryFn: () => apiClient(`/admin/stories/${id}`),
     enabled: !!id,

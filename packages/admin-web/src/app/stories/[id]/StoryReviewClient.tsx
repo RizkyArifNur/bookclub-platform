@@ -3,6 +3,7 @@ import { use } from 'react'
 import { AdminGuard } from '@/components/guards/AdminGuard'
 import { AdminShell } from '@/components/AdminShell'
 import { useAdminStory, useUpdateStoryStatus } from '@/lib/queries/stories'
+import { RichContent } from '@/components/editor/RichContent'
 
 function StoryReview({ id }: { id: string }) {
   const { data: story, isLoading } = useAdminStory(id)
@@ -56,12 +57,7 @@ function StoryReview({ id }: { id: string }) {
           {story.title}
         </h1>
         <hr className="rule" style={{ margin: '16px 0' }} />
-        <div style={{
-          fontFamily: 'var(--font-body)', fontSize: 16, lineHeight: 1.8,
-          color: 'var(--ink-soft)', whiteSpace: 'pre-wrap',
-        }}>
-          {story.content}
-        </div>
+        <RichContent content={story.content} />
       </div>
     </AdminShell>
   )
