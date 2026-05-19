@@ -7,7 +7,6 @@ import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
 import CharacterCount from '@tiptap/extension-character-count'
 import Placeholder from '@tiptap/extension-placeholder'
-import { DropCap } from './DropCap'
 import { useEffect } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
@@ -17,18 +16,17 @@ interface RichEditorProps {
   onUpdate?: (editor: Editor) => void
 }
 
-function TBtn({ label, title, active, disabled, onClick }: {
-  label: string; title?: string; active: boolean; disabled?: boolean; onClick: () => void
+function TBtn({ label, title, active, onClick }: {
+  label: string; title?: string; active: boolean; onClick: () => void
 }) {
   return (
     <button
       type="button"
       title={title}
-      onPointerDown={(e) => { e.preventDefault(); if (!disabled) onClick() }}
+      onPointerDown={(e) => { e.preventDefault(); onClick() }}
       style={{
         padding: '9px 13px', border: 'none', borderRadius: 3,
-        cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? 0.35 : 1,
+        cursor: 'pointer',
         background: active ? 'var(--ink)' : 'transparent',
         color: active ? 'var(--paper-3)' : 'var(--ink)',
         fontFamily: 'var(--font-meta)', fontSize: 13, letterSpacing: '0.04em', lineHeight: 1,
@@ -40,21 +38,27 @@ function TBtn({ label, title, active, disabled, onClick }: {
   )
 }
 
+/* alignSelf stretch + vertical margin = visible separator that auto-fits row height */
 const Sep = () => (
-  <div style={{ width: 0, height: 20, borderLeft: '1.5px solid var(--ink-mute)', margin: '0 4px', alignSelf: 'center', flexShrink: 0 }} />
+  <div style={{
+    width: 1,
+    alignSelf: 'stretch',
+    margin: '6px 6px',
+    background: 'var(--ink-mute)',
+    flexShrink: 0,
+  }} />
 )
 
 export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ paragraph: false }),
+      StarterKit,
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({ openOnClick: false }),
       Image,
       CharacterCount,
       Placeholder.configure({ placeholder: 'Mulai menulis...' }),
-      DropCap,
     ],
     editorProps: {
       attributes: {
@@ -63,7 +67,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           'min-height: calc(100svh - 300px)',
           'font-family: var(--font-body)',
           'font-size: 16px',
-          'line-height: 1.5',
+          'line-height: 1.2',
           'color: var(--ink-soft)',
         ].join('; '),
       },
@@ -107,18 +111,11 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     input.click()
   }
 
-  function toggleDropCap() {
-    const isActive = editor!.isActive('paragraph', { dropcap: true })
-    editor!.chain().focus().updateAttributes('paragraph', { dropcap: !isActive }).run()
-  }
-
   const words = editor.storage.characterCount.words()
   const chars  = editor.storage.characterCount.characters()
 
-  const dropCapActive = editor.isActive('paragraph', { dropcap: true })
-
   const toolbarStyle: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1,
+    display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2,
     padding: '4px 22px', background: 'var(--paper-2)',
     borderBottom: '0.5px solid var(--border)',
     position: 'sticky', top: 56, zIndex: 10,
@@ -127,7 +124,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* Block-format toolbar row */}
+      {/* Block-format toolbar */}
       <div style={toolbarStyle}>
         <TBtn label="¶" title="Normal" active={!editor.isActive('heading')}
           onClick={() => editor.chain().focus().setParagraph().run()} />
@@ -151,16 +148,17 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           onClick={() => editor.chain().focus().setTextAlign('left').run()} />
         <TBtn label="≡" title="Tengah" active={editor.isActive({ textAlign: 'center' })}
           onClick={() => editor.chain().focus().setTextAlign('center').run()} />
-        <Sep />
-        <TBtn label="A↓" title="Drop cap" active={dropCapActive}
-          onClick={toggleDropCap} />
+        <TBtn label="⇥" title="Rata kanan" active={editor.isActive({ textAlign: 'right' })}
+          onClick={() => editor.chain().focus().setTextAlign('right').run()} />
+        <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
+          onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
         <Sep />
         <TBtn label="🖼" title="Sisipkan gambar" active={false}
           onClick={handleImage} />
       </div>
 
-      {/* Inline-format toolbar row */}
-      <div style={{ ...toolbarStyle, top: 56, borderTop: 'none' }}>
+      {/* Inline-format toolbar */}
+      <div style={{ ...toolbarStyle, borderTop: 'none' }}>
         <TBtn label="B" title="Tebal" active={editor.isActive('bold')}
           onClick={() => editor.chain().focus().toggleBold().run()} />
         <TBtn label="I" title="Miring" active={editor.isActive('italic')}
