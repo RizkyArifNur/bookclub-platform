@@ -1,16 +1,21 @@
 import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import { prisma }              from '../lib/prisma'
+import { prisma }                     from '../lib/prisma'
 import { requireAuth, requireActive } from '../middleware/auth'
 import { markEditedHighlights }       from '../lib/highlights'
+import { calcReadMinutes }            from '../lib/story-content'
+
+const tiptapDoc = z.object({
+  type:    z.string(),
+  content: z.array(z.any()).optional(),
+})
 
 export const storyRoutes = new Hono()
 
 storyRoutes.get('/', async (c) => {
   const { cursor, limit = '20', type } = c.req.query()
   const take = Math.min(parseInt(limit), 50)
-
   const stories = await prisma.story.findMany({
     where: {
       status: 'PUBLISHED',
@@ -24,11 +29,9 @@ storyRoutes.get('/', async (c) => {
     orderBy: { publishedAt: 'desc' },
     take,
   })
-
   const nextCursor = stories.length === take
     ? stories[stories.length - 1].publishedAt?.toISOString() ?? null
     : null
-
   return c.json({ stories, nextCursor })
 })
 
@@ -38,14 +41,13 @@ storyRoutes.post(
   requireActive,
   zValidator('json', z.object({
     title:   z.string().min(1).max(200),
-    content: z.string().min(1),
+    content: tiptapDoc,
     type:    z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).default('CERPEN'),
   })),
   async (c) => {
     const { title, content, type } = c.req.valid('json')
-    const readMinutes = Math.max(1, Math.round(content.trim().split(/\s+/).length / 200))
     const story = await prisma.story.create({
-      data: { title, content, type, readMinutes, authorId: c.get('userId') },
+      data: { title, content, type, readMinutes: calcReadMinutes(content), authorId: c.get('userId') },
     })
     return c.json(story, 201)
   }
@@ -69,7 +71,7 @@ storyRoutes.patch(
   requireActive,
   zValidator('json', z.object({
     title:   z.string().min(1).max(200).optional(),
-    content: z.string().min(1).optional(),
+    content: tiptapDoc.optional(),
     type:    z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).optional(),
   })),
   async (c) => {
@@ -80,16 +82,19 @@ storyRoutes.patch(
 
     const body = c.req.valid('json')
 
-    if (body.content && body.content !== story.content) {
+    if (body.content && JSON.stringify(body.content) !== JSON.stringify(story.content)) {
       await markEditedHighlights(storyId, story.content, body.content)
     }
 
-    const newContent = body.content ?? story.content
-    const readMinutes = Math.max(1, Math.round(newContent.trim().split(/\s+/).length / 200))
-
+    const docForCalc = (body.content ?? story.content) as any
     const updated = await prisma.story.update({
       where: { id: storyId },
-      data:  { ...body, readMinutes },
+      data: {
+        ...(body.title   !== undefined && { title:   body.title }),
+        ...(body.content !== undefined && { content: body.content }),
+        ...(body.type    !== undefined && { type:    body.type }),
+        readMinutes: calcReadMinutes(docForCalc),
+      },
     })
     return c.json(updated)
   }
@@ -134,10 +139,7 @@ storyRoutes.post('/:id/react', requireAuth, requireActive, async (c) => {
   const storyId = c.req.param('id')
   const story = await prisma.story.findUnique({ where: { id: storyId }, select: { authorId: true } })
   if (!story) return c.notFound()
-
-  const existing = await prisma.storyReaction.findUnique({
-    where: { userId_storyId: { userId, storyId } },
-  })
+  const existing = await prisma.storyReaction.findUnique({ where: { userId_storyId: { userId, storyId } } })
   if (existing) {
     await prisma.storyReaction.delete({ where: { userId_storyId: { userId, storyId } } })
     return c.json({ reacted: false })
