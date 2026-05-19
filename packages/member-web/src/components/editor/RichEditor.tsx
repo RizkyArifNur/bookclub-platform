@@ -125,7 +125,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {/* Unified sticky toolbar — single element so both rows stick together */}
       <div style={{
-        position: 'sticky', top: 56, zIndex: 10,
+        position: 'sticky', top: 0, zIndex: 10,
         background: 'var(--paper-2)',
         borderBottom: '0.5px solid var(--border)',
         marginLeft: -22, marginRight: -22,
