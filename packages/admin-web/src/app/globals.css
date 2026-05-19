@@ -1,49 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
-  --paper:     #f5e9d8;
-  --paper-2:   #ede0cc;
-  --paper-3:   #e8d4bb;
-  --ink:       #1f1611;
-  --ink-soft:  #3d2b1f;
-  --ink-mute:  #6b4f3a;
-  --ink-faint: #9c7a62;
-  --brick:     #8b3a2a;
-  --gold:      #e8c97a;
-  --border:    rgba(31, 22, 17, 0.12);
+  --paper:    #f5e9d8;
+  --paper-2:  #ede0cb;
+  --paper-3:  #f9f3ea;
+  --brick:    #8b3a2a;
+  --ink:      #1f1611;
+  --ink-soft: #3d2b1f;
+  --ink-mute: #7a5c4a;
+  --ink-faint:#b09070;
+  --border:   rgba(31,22,17,0.15);
+  --gold:     #e8c97a;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Lora', Georgia, serif;
+  --font-meta:    'JetBrains Mono', monospace;
 }
 
 body {
-  background-color: var(--paper);
+  background: var(--paper);
   color: var(--ink);
-  font-family: 'Lora', Georgia, serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-body);
 }
 
-.masthead {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 400;
-}
-
+.masthead { font-family: var(--font-display); }
 .smallcaps {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-meta);
+  font-size: 9px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--ink-mute);
 }
-
 .rule {
   border: none;
-  border-top: 1px solid var(--ink);
-  margin: 0;
-}
-
-.rule-thin {
-  border: none;
-  border-top: 0.5px solid var(--border);
+  border-top: 0.5px solid var(--ink);
   margin: 0;
 }
