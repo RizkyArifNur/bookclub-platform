@@ -41,7 +41,7 @@ function TBtn({ label, title, active, disabled, onClick }: {
 }
 
 const Sep = () => (
-  <div style={{ width: 1, height: 22, background: 'var(--ink-faint)', margin: '0 3px', alignSelf: 'center', flexShrink: 0 }} />
+  <div style={{ width: 0, height: 20, borderLeft: '1.5px solid var(--ink-mute)', margin: '0 4px', alignSelf: 'center', flexShrink: 0 }} />
 )
 
 export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
@@ -63,7 +63,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           'min-height: calc(100svh - 300px)',
           'font-family: var(--font-body)',
           'font-size: 16px',
-          'line-height: 1.7',
+          'line-height: 1.5',
           'color: var(--ink-soft)',
         ].join('; '),
       },
@@ -115,11 +115,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const words = editor.storage.characterCount.words()
   const chars  = editor.storage.characterCount.characters()
 
-  const { $anchor } = editor.state.selection
-  const curNode = $anchor.node()
   const dropCapActive = editor.isActive('paragraph', { dropcap: true })
-  // Disable enabling drop cap once paragraph already has text; can still remove it
-  const dropCapDisabled = !dropCapActive && curNode?.type.name === 'paragraph' && (curNode.textContent?.length ?? 0) > 0
 
   const toolbarStyle: React.CSSProperties = {
     display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1,
@@ -156,7 +152,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
         <TBtn label="≡" title="Tengah" active={editor.isActive({ textAlign: 'center' })}
           onClick={() => editor.chain().focus().setTextAlign('center').run()} />
         <Sep />
-        <TBtn label="A↓" title="Drop cap" active={dropCapActive} disabled={dropCapDisabled}
+        <TBtn label="A↓" title="Drop cap" active={dropCapActive}
           onClick={toggleDropCap} />
         <Sep />
         <TBtn label="🖼" title="Sisipkan gambar" active={false}
