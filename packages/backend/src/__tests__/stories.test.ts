@@ -23,7 +23,7 @@ describe('Story routes', () => {
     const res = await app.request('/api/v1/stories', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body:    JSON.stringify({ title: 'Cerita Test', content: 'Ini isi cerita test yang cukup panjang untuk dihitung.', type: 'CERPEN' }),
+      body:    JSON.stringify({ title: 'Cerita Test', content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Ini isi cerita test yang cukup panjang untuk dihitung.' }] }] }, type: 'CERPEN' }),
     })
     expect(res.status).toBe(201)
     const body = await res.json() as any
@@ -60,7 +60,7 @@ describe('Story routes', () => {
     const res = await app.request(`/api/v1/stories/${storyId}`, {
       method:  'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body:    JSON.stringify({ content: 'Baru isi cerita yang sudah diubah.' }),
+      body:    JSON.stringify({ content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Baru isi cerita yang sudah diubah.' }] }] } }),
     })
     expect(res.status).toBe(200)
     const updated = await prisma.highlight.findUnique({ where: { id: highlight.id } })

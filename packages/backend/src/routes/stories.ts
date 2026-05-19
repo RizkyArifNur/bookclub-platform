@@ -7,7 +7,7 @@ import { markEditedHighlights }       from '../lib/highlights'
 import { calcReadMinutes }            from '../lib/story-content'
 
 const tiptapDoc = z.object({
-  type:    z.string(),
+  type:    z.literal('doc'),
   content: z.array(z.any()).optional(),
 })
 
@@ -86,14 +86,13 @@ storyRoutes.patch(
       await markEditedHighlights(storyId, story.content, body.content)
     }
 
-    const docForCalc = (body.content ?? story.content) as any
     const updated = await prisma.story.update({
       where: { id: storyId },
       data: {
         ...(body.title   !== undefined && { title:   body.title }),
         ...(body.content !== undefined && { content: body.content }),
         ...(body.type    !== undefined && { type:    body.type }),
-        readMinutes: calcReadMinutes(docForCalc),
+        ...(body.content !== undefined && { readMinutes: calcReadMinutes(body.content) }),
       },
     })
     return c.json(updated)
