@@ -1,5 +1,5 @@
 'use client'
-import { useEditor, EditorContent, BubbleMenu } from '@tiptap/react'
+import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
@@ -24,34 +24,13 @@ function TBtn({ label, title, active, onClick }: {
     <button
       type="button"
       title={title}
-      onMouseDown={(e) => { e.preventDefault(); onClick() }}
+      onPointerDown={(e) => { e.preventDefault(); onClick() }}
       style={{
-        padding: '4px 8px', border: 'none', cursor: 'pointer', borderRadius: 2,
+        padding: '9px 13px', border: 'none', cursor: 'pointer', borderRadius: 3,
         background: active ? 'var(--ink)' : 'transparent',
         color: active ? 'var(--paper-3)' : 'var(--ink)',
-        fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.04em', lineHeight: 1,
-      }}
-    >
-      {label}
-    </button>
-  )
-}
-
-function BBtn({ label, active, onClick, bold: isBold, italic: isItalic, underline: isUnder, strike: isStrike }: {
-  label: string; active: boolean; onClick: () => void
-  bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      onMouseDown={(e) => { e.preventDefault(); onClick() }}
-      style={{
-        padding: '5px 9px', border: 'none', cursor: 'pointer', fontSize: 12, lineHeight: 1,
-        background: active ? 'var(--paper-3)' : 'transparent',
-        color: active ? 'var(--ink)' : 'var(--paper-3)',
-        fontWeight: isBold ? 'bold' : 'normal',
-        fontStyle: isItalic ? 'italic' : 'normal',
-        textDecoration: isUnder ? 'underline' : isStrike ? 'line-through' : 'none',
+        fontFamily: 'var(--font-meta)', fontSize: 13, letterSpacing: '0.04em', lineHeight: 1,
+        minWidth: 40, touchAction: 'manipulation',
       }}
     >
       {label}
@@ -60,7 +39,7 @@ function BBtn({ label, active, onClick, bold: isBold, italic: isItalic, underlin
 }
 
 const Sep = () => (
-  <div style={{ width: 1, height: 18, background: 'var(--border)', margin: '0 2px', alignSelf: 'center' }} />
+  <div style={{ width: 1, height: 22, background: 'var(--border)', margin: '0 3px', alignSelf: 'center', flexShrink: 0 }} />
 )
 
 export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
@@ -79,7 +58,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
       attributes: {
         style: [
           'outline: none',
-          'min-height: calc(100svh - 260px)',
+          'min-height: calc(100svh - 300px)',
           'font-family: var(--font-body)',
           'font-size: 16px',
           'line-height: 1.7',
@@ -95,18 +74,6 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   }, [editor])
 
   if (!editor) return null
-
-  function blockType() {
-    if (editor!.isActive('heading', { level: 1 })) return '1'
-    if (editor!.isActive('heading', { level: 2 })) return '2'
-    if (editor!.isActive('heading', { level: 3 })) return '3'
-    return 'p'
-  }
-
-  function setBlock(v: string) {
-    if (v === 'p') editor!.chain().focus().setParagraph().run()
-    else editor!.chain().focus().setHeading({ level: parseInt(v) as 1 | 2 | 3 }).run()
-  }
 
   function handleLink() {
     const prev = editor!.getAttributes('link').href ?? ''
@@ -146,31 +113,26 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const words = editor.storage.characterCount.words()
   const chars  = editor.storage.characterCount.characters()
 
+  const toolbarStyle: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1,
+    padding: '4px 22px', background: 'var(--paper-2)',
+    borderBottom: '0.5px solid var(--border)',
+    position: 'sticky', top: 56, zIndex: 10,
+    marginLeft: -22, marginRight: -22,
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* Fixed top toolbar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2,
-        padding: '6px 8px', background: 'var(--paper-2)',
-        borderBottom: '0.5px solid var(--border)',
-        position: 'sticky', top: 56, zIndex: 10,
-        marginLeft: -22, marginRight: -22,
-        paddingLeft: 22, paddingRight: 22,
-      }}>
-        <select
-          value={blockType()}
-          onChange={(e) => setBlock(e.target.value)}
-          style={{
-            fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.04em',
-            background: 'transparent', border: '0.5px solid var(--ink-mute)',
-            padding: '3px 4px', color: 'var(--ink)', cursor: 'pointer',
-          }}
-        >
-          <option value="p">Normal</option>
-          <option value="1">Heading 1</option>
-          <option value="2">Heading 2</option>
-          <option value="3">Heading 3</option>
-        </select>
+      {/* Block-format toolbar row */}
+      <div style={toolbarStyle}>
+        <TBtn label="¶" title="Normal" active={!editor.isActive('heading')}
+          onClick={() => editor.chain().focus().setParagraph().run()} />
+        <TBtn label="H1" title="Heading 1" active={editor.isActive('heading', { level: 1 })}
+          onClick={() => editor.chain().focus().setHeading({ level: 1 }).run()} />
+        <TBtn label="H2" title="Heading 2" active={editor.isActive('heading', { level: 2 })}
+          onClick={() => editor.chain().focus().setHeading({ level: 2 }).run()} />
+        <TBtn label="H3" title="Heading 3" active={editor.isActive('heading', { level: 3 })}
+          onClick={() => editor.chain().focus().setHeading({ level: 3 }).run()} />
         <Sep />
         <TBtn label="❝" title="Blockquote" active={editor.isActive('blockquote')}
           onClick={() => editor.chain().focus().toggleBlockquote().run()} />
@@ -193,19 +155,20 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           onClick={handleImage} />
       </div>
 
-      {/* Bubble menu */}
-      <BubbleMenu editor={editor} tippyOptions={{ duration: 80 }}>
-        <div style={{
-          display: 'flex', background: 'var(--ink)', borderRadius: 2, overflow: 'hidden',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
-        }}>
-          <BBtn label="B" bold    active={editor.isActive('bold')}      onClick={() => editor.chain().focus().toggleBold().run()} />
-          <BBtn label="I" italic  active={editor.isActive('italic')}    onClick={() => editor.chain().focus().toggleItalic().run()} />
-          <BBtn label="U" underline active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()} />
-          <BBtn label="S" strike  active={editor.isActive('strike')}    onClick={() => editor.chain().focus().toggleStrike().run()} />
-          <BBtn label="🔗"        active={editor.isActive('link')}      onClick={handleLink} />
-        </div>
-      </BubbleMenu>
+      {/* Inline-format toolbar row */}
+      <div style={{ ...toolbarStyle, top: 56, borderTop: 'none' }}>
+        <TBtn label="B" title="Tebal" active={editor.isActive('bold')}
+          onClick={() => editor.chain().focus().toggleBold().run()} />
+        <TBtn label="I" title="Miring" active={editor.isActive('italic')}
+          onClick={() => editor.chain().focus().toggleItalic().run()} />
+        <TBtn label="U" title="Garis bawah" active={editor.isActive('underline')}
+          onClick={() => editor.chain().focus().toggleUnderline().run()} />
+        <TBtn label="S" title="Coret" active={editor.isActive('strike')}
+          onClick={() => editor.chain().focus().toggleStrike().run()} />
+        <Sep />
+        <TBtn label="🔗" title="Tautan" active={editor.isActive('link')}
+          onClick={handleLink} />
+      </div>
 
       {/* Editor content */}
       <EditorContent editor={editor} style={{ paddingTop: 14 }} />
