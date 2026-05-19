@@ -9,7 +9,7 @@ export interface AdminStory {
   publishedAt: string | null
   createdAt: string
   author: { id: string; name: string; kecamatan: string | null }
-  _count: { reports: number; storyReactions: number; highlights: number }
+  _count: { reactions: number; comments: number; reports: number }
 }
 
 export function useAdminStories(params: { status?: string; page?: number }) {

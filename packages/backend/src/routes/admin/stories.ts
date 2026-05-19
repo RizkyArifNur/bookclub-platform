@@ -16,7 +16,32 @@ adminStoryRoutes.get('/', async (c) => {
     orderBy: { createdAt: 'desc' },
     take: 50,
   })
-  return c.json(stories)
+  const storyIds = stories.map(s => s.id)
+  const reportCounts = storyIds.length > 0
+    ? await prisma.report.groupBy({
+        by: ['targetId'],
+        where: { targetType: 'STORY', targetId: { in: storyIds } },
+        _count: { _all: true },
+      })
+    : []
+  const reportMap = Object.fromEntries(reportCounts.map(r => [r.targetId, r._count._all]))
+  return c.json(stories.map(s => ({ ...s, _count: { ...s._count, reports: reportMap[s.id] ?? 0 } })))
+})
+
+adminStoryRoutes.get('/:id', async (c) => {
+  const id = c.req.param('id')
+  const [story, reportCount] = await Promise.all([
+    prisma.story.findUnique({
+      where: { id },
+      include: {
+        author: { select: { id: true, name: true } },
+        _count: { select: { reactions: true, comments: true } },
+      },
+    }),
+    prisma.report.count({ where: { targetType: 'STORY', targetId: id } }),
+  ])
+  if (!story) return c.notFound()
+  return c.json({ ...story, _count: { ...story._count, reports: reportCount } })
 })
 
 adminStoryRoutes.patch(
