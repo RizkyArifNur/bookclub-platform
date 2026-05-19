@@ -144,7 +144,7 @@ model Story {
   authorId    String
   author      User        @relation("AuthorStories", fields: [authorId], references: [id], onDelete: Cascade)
   title       String
-  content     String      @db.Text
+  content     Json
   type        StoryType   @default(CERPEN)
   status      StoryStatus @default(DRAFT)
   readMinutes Int         @default(1)
