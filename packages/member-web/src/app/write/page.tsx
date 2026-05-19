@@ -15,13 +15,13 @@ export default function WritePage() {
   const [type,    setType]    = useState('CERPEN')
 
   async function handlePublish() {
-    const story = await create.mutateAsync({ title, content, type })
+    const story = await create.mutateAsync({ title, content: content as unknown as Record<string, unknown>, type })
     await publish.mutateAsync(story.id)
     router.push(`/stories/${story.id}`)
   }
 
   async function handleDraft() {
-    await create.mutateAsync({ title, content, type })
+    await create.mutateAsync({ title, content: content as unknown as Record<string, unknown>, type })
     router.push('/me')
   }
 

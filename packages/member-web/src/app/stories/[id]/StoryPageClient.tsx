@@ -8,6 +8,7 @@ import { TabBar }           from '../../../components/ui/TabBar'
 import { HighlightPopover } from '../../../components/story/HighlightPopover'
 import { CommentComposer }  from '../../../components/story/CommentComposer'
 import { CommentThread }    from '../../../components/story/CommentThread'
+import { RichContent } from '../../../components/editor/RichContent'
 
 export default function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }      = use(params)
@@ -63,17 +64,8 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         </div>
       </div>
 
-      <div id="story-content" style={{ padding: '14px 22px 0', fontFamily: 'var(--font-body)', userSelect: 'text', position: 'relative' }}>
-        {story.content.split('\n\n').map((para, i) => (
-          <p key={i} style={{ margin: '0 0 14px', fontSize: 16, lineHeight: 1.55, color: 'var(--ink-soft)', textAlign: 'justify' }}>
-            {i === 0 && (
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: 56, lineHeight: 0.85, float: 'left', padding: '6px 8px 0 0', color: 'var(--brick)' }}>
-                {para[0]}
-              </span>
-            )}
-            {i === 0 ? para.slice(1) : para}
-          </p>
-        ))}
+      <div id="story-content" style={{ padding: '14px 22px 0', userSelect: 'text', position: 'relative' }}>
+        <RichContent content={story.content} />
         <HighlightPopover onHighlight={handleHighlight} onComment={handleCommentOpen} />
       </div>
 

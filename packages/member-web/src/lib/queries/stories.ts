@@ -2,7 +2,7 @@ import { useQuery, useMutation, useInfiniteQuery, useQueryClient } from '@tansta
 import { apiClient } from '../api'
 
 export type Story = {
-  id: string; title: string; content: string; type: string; status: string
+  id: string; title: string; content: Record<string, unknown>; type: string; status: string
   readMinutes: number; publishedAt: string | null; createdAt: string
   author: { id: string; name: string; avatarUrl?: string; kecamatan?: string }
   _count: { reactions: number; comments: number; highlights: number }
@@ -52,7 +52,7 @@ export function useStoryComments(storyId: string) {
 export function useCreateStory() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: { title: string; content: string; type: string }) =>
+    mutationFn: (body: { title: string; content: Record<string, unknown>; type: string }) =>
       apiClient<Story>('/stories', { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: storyKeys.feed() }),
   })
