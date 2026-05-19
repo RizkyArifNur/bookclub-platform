@@ -128,7 +128,8 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           '/media/upload-url',
           { method: 'POST', body: JSON.stringify({ filename: file.name, contentType: file.type }) },
         )
-        await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
+        const uploadRes = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
+        if (!uploadRes.ok) throw new Error('Upload gagal')
         editor!.chain().focus().setImage({ src: publicUrl }).run()
       } catch {
         alert('Gagal mengunggah gambar. Silakan coba lagi.')
