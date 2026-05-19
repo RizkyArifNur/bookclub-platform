@@ -17,16 +17,18 @@ interface RichEditorProps {
   onUpdate?: (editor: Editor) => void
 }
 
-function TBtn({ label, title, active, onClick }: {
-  label: string; title?: string; active: boolean; onClick: () => void
+function TBtn({ label, title, active, disabled, onClick }: {
+  label: string; title?: string; active: boolean; disabled?: boolean; onClick: () => void
 }) {
   return (
     <button
       type="button"
       title={title}
-      onPointerDown={(e) => { e.preventDefault(); onClick() }}
+      onPointerDown={(e) => { e.preventDefault(); if (!disabled) onClick() }}
       style={{
-        padding: '9px 13px', border: 'none', cursor: 'pointer', borderRadius: 3,
+        padding: '9px 13px', border: 'none', borderRadius: 3,
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.35 : 1,
         background: active ? 'var(--ink)' : 'transparent',
         color: active ? 'var(--paper-3)' : 'var(--ink)',
         fontFamily: 'var(--font-meta)', fontSize: 13, letterSpacing: '0.04em', lineHeight: 1,
@@ -39,7 +41,7 @@ function TBtn({ label, title, active, onClick }: {
 }
 
 const Sep = () => (
-  <div style={{ width: 1, height: 22, background: 'var(--border)', margin: '0 3px', alignSelf: 'center', flexShrink: 0 }} />
+  <div style={{ width: 1, height: 22, background: 'var(--ink-faint)', margin: '0 3px', alignSelf: 'center', flexShrink: 0 }} />
 )
 
 export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
@@ -113,6 +115,12 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const words = editor.storage.characterCount.words()
   const chars  = editor.storage.characterCount.characters()
 
+  const { $anchor } = editor.state.selection
+  const curNode = $anchor.node()
+  const dropCapActive = editor.isActive('paragraph', { dropcap: true })
+  // Disable enabling drop cap once paragraph already has text; can still remove it
+  const dropCapDisabled = !dropCapActive && curNode?.type.name === 'paragraph' && (curNode.textContent?.length ?? 0) > 0
+
   const toolbarStyle: React.CSSProperties = {
     display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1,
     padding: '4px 22px', background: 'var(--paper-2)',
@@ -148,7 +156,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
         <TBtn label="≡" title="Tengah" active={editor.isActive({ textAlign: 'center' })}
           onClick={() => editor.chain().focus().setTextAlign('center').run()} />
         <Sep />
-        <TBtn label="A↓" title="Drop cap" active={editor.isActive('paragraph', { dropcap: true })}
+        <TBtn label="A↓" title="Drop cap" active={dropCapActive} disabled={dropCapDisabled}
           onClick={toggleDropCap} />
         <Sep />
         <TBtn label="🖼" title="Sisipkan gambar" active={false}

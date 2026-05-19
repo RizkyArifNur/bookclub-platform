@@ -83,7 +83,8 @@ body {
 .ProseMirror blockquote { border-left: 3px solid var(--brick); margin: 16px 0; padding: 6px 16px; font-style: italic; color: var(--ink-soft); }
 .ProseMirror hr { border: none; text-align: center; margin: 28px 0; color: var(--ink-mute); }
 .ProseMirror hr::after { content: '⁂'; font-family: var(--font-display); font-size: 18px; }
-.ProseMirror ul, .ProseMirror ol { padding-left: 22px; margin: 0 0 14px; }
+.ProseMirror ul { list-style-type: disc; padding-left: 22px; margin: 0 0 14px; }
+.ProseMirror ol { list-style-type: decimal; padding-left: 22px; margin: 0 0 14px; }
 .ProseMirror li { margin-bottom: 6px; font-size: 16px; line-height: 1.7; color: var(--ink-soft); }
 .ProseMirror a { color: var(--brick); text-decoration: underline; }
 .ProseMirror img { max-width: 100%; height: auto; margin: 16px 0; }
@@ -96,7 +97,8 @@ body {
 .rich-content blockquote { border-left: 3px solid var(--brick); margin: 16px 0; padding: 6px 16px; font-style: italic; color: var(--ink-soft); }
 .rich-content hr { border: none; text-align: center; margin: 28px 0; color: var(--ink-mute); }
 .rich-content hr::after { content: '⁂'; font-family: var(--font-display); font-size: 18px; }
-.rich-content ul, .rich-content ol { padding-left: 22px; margin: 0 0 14px; }
+.rich-content ul { list-style-type: disc; padding-left: 22px; margin: 0 0 14px; }
+.rich-content ol { list-style-type: decimal; padding-left: 22px; margin: 0 0 14px; }
 .rich-content li { margin-bottom: 6px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 .rich-content a { color: var(--brick); text-decoration: underline; }
 .rich-content img { max-width: 100%; height: auto; margin: 16px 0; }

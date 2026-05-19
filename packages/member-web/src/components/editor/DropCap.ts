@@ -8,6 +8,7 @@ export const DropCap = Paragraph.extend({
       ...this.parent?.(),
       dropcap: {
         default: false,
+        keepOnSplit: false,
         parseHTML: (el) => el.classList.contains('drop-cap'),
         renderHTML: (attrs) => (attrs.dropcap ? { class: 'drop-cap' } : {}),
       },
