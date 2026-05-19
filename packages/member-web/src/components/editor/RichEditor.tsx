@@ -10,6 +10,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { useEffect } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
+import { CustomParagraph } from './CustomParagraph'
 
 interface RichEditorProps {
   onReady?: (editor: Editor) => void
@@ -52,7 +53,8 @@ const Sep = () => (
 export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ paragraph: false }),
+      CustomParagraph,
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({ openOnClick: false }),
@@ -114,62 +116,69 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const words = editor.storage.characterCount.words()
   const chars  = editor.storage.characterCount.characters()
 
-  const toolbarStyle: React.CSSProperties = {
+  const row: React.CSSProperties = {
     display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2,
-    padding: '4px 22px', background: 'var(--paper-2)',
-    borderBottom: '0.5px solid var(--border)',
-    position: 'sticky', top: 56, zIndex: 10,
-    marginLeft: -22, marginRight: -22,
+    padding: '4px 22px',
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* Block-format toolbar */}
-      <div style={toolbarStyle}>
-        <TBtn label="¶" title="Normal" active={!editor.isActive('heading')}
-          onClick={() => editor.chain().focus().setParagraph().run()} />
-        <TBtn label="H1" title="Heading 1" active={editor.isActive('heading', { level: 1 })}
-          onClick={() => editor.chain().focus().setHeading({ level: 1 }).run()} />
-        <TBtn label="H2" title="Heading 2" active={editor.isActive('heading', { level: 2 })}
-          onClick={() => editor.chain().focus().setHeading({ level: 2 }).run()} />
-        <TBtn label="H3" title="Heading 3" active={editor.isActive('heading', { level: 3 })}
-          onClick={() => editor.chain().focus().setHeading({ level: 3 }).run()} />
-        <Sep />
-        <TBtn label="❝" title="Blockquote" active={editor.isActive('blockquote')}
-          onClick={() => editor.chain().focus().toggleBlockquote().run()} />
-        <TBtn label="⁂" title="Pemisah adegan" active={false}
-          onClick={() => editor.chain().focus().setHorizontalRule().run()} />
-        <TBtn label="•" title="Daftar poin" active={editor.isActive('bulletList')}
-          onClick={() => editor.chain().focus().toggleBulletList().run()} />
-        <TBtn label="1." title="Daftar nomor" active={editor.isActive('orderedList')}
-          onClick={() => editor.chain().focus().toggleOrderedList().run()} />
-        <Sep />
-        <TBtn label="⇤" title="Rata kiri" active={editor.isActive({ textAlign: 'left' })}
-          onClick={() => editor.chain().focus().setTextAlign('left').run()} />
-        <TBtn label="≡" title="Tengah" active={editor.isActive({ textAlign: 'center' })}
-          onClick={() => editor.chain().focus().setTextAlign('center').run()} />
-        <TBtn label="⇥" title="Rata kanan" active={editor.isActive({ textAlign: 'right' })}
-          onClick={() => editor.chain().focus().setTextAlign('right').run()} />
-        <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
-          onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
-        <Sep />
-        <TBtn label="🖼" title="Sisipkan gambar" active={false}
-          onClick={handleImage} />
-      </div>
-
-      {/* Inline-format toolbar */}
-      <div style={{ ...toolbarStyle, borderTop: 'none' }}>
-        <TBtn label="B" title="Tebal" active={editor.isActive('bold')}
-          onClick={() => editor.chain().focus().toggleBold().run()} />
-        <TBtn label="I" title="Miring" active={editor.isActive('italic')}
-          onClick={() => editor.chain().focus().toggleItalic().run()} />
-        <TBtn label="U" title="Garis bawah" active={editor.isActive('underline')}
-          onClick={() => editor.chain().focus().toggleUnderline().run()} />
-        <TBtn label="S" title="Coret" active={editor.isActive('strike')}
-          onClick={() => editor.chain().focus().toggleStrike().run()} />
-        <Sep />
-        <TBtn label="🔗" title="Tautan" active={editor.isActive('link')}
-          onClick={handleLink} />
+      {/* Unified sticky toolbar — single element so both rows stick together */}
+      <div style={{
+        position: 'sticky', top: 56, zIndex: 10,
+        background: 'var(--paper-2)',
+        borderBottom: '0.5px solid var(--border)',
+        marginLeft: -22, marginRight: -22,
+      }}>
+        {/* Block-format row */}
+        <div style={row}>
+          <TBtn label="¶" title="Normal" active={!editor.isActive('heading')}
+            onClick={() => editor.chain().focus().setParagraph().run()} />
+          <TBtn label="H1" title="Heading 1" active={editor.isActive('heading', { level: 1 })}
+            onClick={() => editor.chain().focus().setHeading({ level: 1 }).run()} />
+          <TBtn label="H2" title="Heading 2" active={editor.isActive('heading', { level: 2 })}
+            onClick={() => editor.chain().focus().setHeading({ level: 2 }).run()} />
+          <TBtn label="H3" title="Heading 3" active={editor.isActive('heading', { level: 3 })}
+            onClick={() => editor.chain().focus().setHeading({ level: 3 }).run()} />
+          <Sep />
+          <TBtn label="❝" title="Blockquote" active={editor.isActive('blockquote')}
+            onClick={() => editor.chain().focus().toggleBlockquote().run()} />
+          <TBtn label="⁂" title="Pemisah adegan" active={false}
+            onClick={() => editor.chain().focus().setHorizontalRule().run()} />
+          <TBtn label="•" title="Daftar poin" active={editor.isActive('bulletList')}
+            onClick={() => editor.chain().focus().toggleBulletList().run()} />
+          <TBtn label="1." title="Daftar nomor" active={editor.isActive('orderedList')}
+            onClick={() => editor.chain().focus().toggleOrderedList().run()} />
+          <Sep />
+          <TBtn label="⇤" title="Rata kiri" active={editor.isActive({ textAlign: 'left' })}
+            onClick={() => editor.chain().focus().setTextAlign('left').run()} />
+          <TBtn label="≡" title="Tengah" active={editor.isActive({ textAlign: 'center' })}
+            onClick={() => editor.chain().focus().setTextAlign('center').run()} />
+          <TBtn label="⇥" title="Rata kanan" active={editor.isActive({ textAlign: 'right' })}
+            onClick={() => editor.chain().focus().setTextAlign('right').run()} />
+          <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
+            onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
+          <Sep />
+          <TBtn label="🖼" title="Sisipkan gambar" active={false}
+            onClick={handleImage} />
+        </div>
+        {/* Inline-format row */}
+        <div style={{ ...row, borderTop: '0.5px solid var(--border)' }}>
+          <TBtn label="B" title="Tebal" active={editor.isActive('bold')}
+            onClick={() => editor.chain().focus().toggleBold().run()} />
+          <TBtn label="I" title="Miring" active={editor.isActive('italic')}
+            onClick={() => editor.chain().focus().toggleItalic().run()} />
+          <TBtn label="U" title="Garis bawah" active={editor.isActive('underline')}
+            onClick={() => editor.chain().focus().toggleUnderline().run()} />
+          <TBtn label="S" title="Coret" active={editor.isActive('strike')}
+            onClick={() => editor.chain().focus().toggleStrike().run()} />
+          <Sep />
+          <TBtn label="🔗" title="Tautan" active={editor.isActive('link')}
+            onClick={handleLink} />
+          <Sep />
+          <TBtn label="Tab" title="Sisipkan inden" active={false}
+            onClick={() => editor.chain().focus().insertContent('\t').run()} />
+        </div>
       </div>
 
       {/* Editor content */}

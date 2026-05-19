@@ -4,7 +4,7 @@ import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
-import { DropCap } from './DropCap'
+import { CustomParagraph } from './CustomParagraph'
 
 const extensions = [
   StarterKit.configure({ paragraph: false }),
@@ -12,7 +12,7 @@ const extensions = [
   TextAlign.configure({ types: ['heading', 'paragraph'] }),
   Link.configure({ openOnClick: true }),
   Image,
-  DropCap,
+  CustomParagraph,
 ]
 
 export function RichContent({ content }: { content: unknown }) {
