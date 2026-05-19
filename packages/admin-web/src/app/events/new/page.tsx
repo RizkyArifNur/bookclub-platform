@@ -48,6 +48,8 @@ function NewEventForm() {
       )
       await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
       set('posterUrl', publicUrl)
+    } catch {
+      alert('Gagal mengunggah poster. Silakan coba lagi.')
     } finally {
       setUploading(false)
     }
@@ -55,16 +57,20 @@ function NewEventForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    await createEvent.mutateAsync({
-      title: form.title,
-      description: form.description,
-      location: form.location,
-      startTime: new Date(form.startTime).toISOString(),
-      maxRsvp: form.maxRsvp ? parseInt(form.maxRsvp) : null,
-      posterUrl: form.posterUrl || null,
-      status: 'UPCOMING',
-    })
-    router.push('/events')
+    try {
+      await createEvent.mutateAsync({
+        title: form.title,
+        description: form.description,
+        location: form.location,
+        startTime: new Date(form.startTime).toISOString(),
+        maxRsvp: form.maxRsvp ? parseInt(form.maxRsvp) : null,
+        posterUrl: form.posterUrl || null,
+        status: 'UPCOMING',
+      })
+      router.push('/events')
+    } catch {
+      alert('Gagal menyimpan acara. Silakan coba lagi.')
+    }
   }
 
   return (

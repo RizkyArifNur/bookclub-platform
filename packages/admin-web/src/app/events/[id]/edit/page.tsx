@@ -1,5 +1,5 @@
 'use client'
-import { use, useEffect, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AdminGuard } from '@/components/guards/AdminGuard'
 import { AdminShell } from '@/components/AdminShell'
@@ -34,9 +34,11 @@ function EditEventForm({ id }: { id: string }) {
     startTime: '', maxRsvp: '', posterUrl: '',
   })
   const [uploading, setUploading] = useState(false)
+  const initializedRef = useRef(false)
 
   useEffect(() => {
-    if (!event) return
+    if (!event || initializedRef.current) return
+    initializedRef.current = true
     setForm({
       title: event.title,
       description: event.description,
@@ -63,6 +65,8 @@ function EditEventForm({ id }: { id: string }) {
       )
       await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
       set('posterUrl', publicUrl)
+    } catch {
+      alert('Gagal mengunggah poster. Silakan coba lagi.')
     } finally {
       setUploading(false)
     }
@@ -70,18 +74,22 @@ function EditEventForm({ id }: { id: string }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    await updateEvent.mutateAsync({
-      id,
-      data: {
-        title: form.title,
-        description: form.description,
-        location: form.location,
-        startTime: new Date(form.startTime).toISOString(),
-        maxRsvp: form.maxRsvp ? parseInt(form.maxRsvp) : null,
-        posterUrl: form.posterUrl || null,
-      },
-    })
-    router.push('/events')
+    try {
+      await updateEvent.mutateAsync({
+        id,
+        data: {
+          title: form.title,
+          description: form.description,
+          location: form.location,
+          startTime: new Date(form.startTime).toISOString(),
+          maxRsvp: form.maxRsvp ? parseInt(form.maxRsvp) : null,
+          posterUrl: form.posterUrl || null,
+        },
+      })
+      router.push('/events')
+    } catch {
+      alert('Gagal menyimpan perubahan. Silakan coba lagi.')
+    }
   }
 
   if (!event) {
