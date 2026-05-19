@@ -1,0 +1,147 @@
+/* Pustaka — Bookclub Jepara
+ * Shared tokens. All three vibes share a warm-cream + brick palette;
+ * they differ in type, density, and ornamentation.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=JetBrains+Mono:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  /* shared warm-literary palette */
+  --ink:        #1f1611;
+  --ink-soft:   #3a2e25;
+  --ink-mute:   #6b5d52;
+  --ink-faint:  #a89a8c;
+  --paper:      #f5f1ea;
+  --paper-2:    #faf7ef;
+  --paper-3:    #fdfbf5;
+  --border:     #d9cfbf;
+  --border-2:   #e5dccc;
+  --rule:       #1f1611;
+
+  --brick:      #8b3a2a;
+  --brick-deep: #6e2b1f;
+  --brick-soft: #c08f7a;
+  --brick-tint: #ecdacf;
+
+  --gold:       #a98b3d;
+  --sage:       #5d7a5e;
+}
+
+* { box-sizing: border-box; }
+
+/* ────────── Vibe 1 — Klasik (newspaper / journal) ────────── */
+.vibe-klasik {
+  --font-display: 'DM Serif Display', 'EB Garamond', Georgia, serif;
+  --font-body: 'EB Garamond', Georgia, serif;
+  --font-meta: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: var(--paper);
+  --card: var(--paper-2);
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-body);
+}
+.vibe-klasik .masthead {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.vibe-klasik .smallcaps {
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.vibe-klasik .rule {
+  border-top: 1px solid var(--ink);
+}
+.vibe-klasik .rule-thin {
+  border-top: 0.5px solid var(--ink-mute);
+}
+.vibe-klasik .drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 0.85;
+  float: left;
+  padding: 6px 8px 0 0;
+  color: var(--brick);
+}
+
+/* ────────── Vibe 2 — Editorial (magazine, airy, big serifs) ────────── */
+.vibe-editorial {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Spectral', Georgia, serif;
+  --font-meta: 'DM Mono', ui-monospace, monospace;
+  --bg: var(--paper-3);
+  --card: var(--paper-2);
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-body);
+}
+.vibe-editorial .display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+.vibe-editorial .display-light {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+.vibe-editorial .meta {
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+}
+.vibe-editorial .body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ────────── Vibe 3 — Cozy (rounded cards, warm, friendly) ────────── */
+.vibe-cozy {
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Newsreader', Georgia, serif;
+  --font-meta: 'DM Mono', ui-monospace, monospace;
+  --bg: #efe7d8;
+  --card: #fbf6ec;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-body);
+}
+.vibe-cozy .display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 36;
+  letter-spacing: -0.005em;
+}
+.vibe-cozy .body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.55;
+  font-variation-settings: 'opsz' 14;
+  color: var(--ink-soft);
+}
+.vibe-cozy .pill {
+  background: var(--paper-2);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-meta);
+  font-size: 11px;
+  color: var(--ink-soft);
+  border: 1px solid var(--border-2);
+}
+.vibe-cozy .card-soft {
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 8px 24px -12px rgba(75, 45, 20, 0.18);
+}
+
+/* utility: hide scrollbar */
+.noscroll::-webkit-scrollbar { display: none; }
+.noscroll { scrollbar-width: none; }
