@@ -29,8 +29,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem('admin_token')
     const storedUser = localStorage.getItem('admin_user')
     if (stored && storedUser) {
-      setToken(stored)
-      setUser(JSON.parse(storedUser) as AdminUser)
+      try {
+        setToken(stored)
+        setUser(JSON.parse(storedUser) as AdminUser)
+      } catch {
+        localStorage.removeItem('admin_token')
+        localStorage.removeItem('admin_user')
+      }
     }
   }, [])
 

@@ -20,7 +20,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
     }
   }, [user, token, router])
 
-  if (!user) return null
+  if (!user || user.role !== 'ADMIN') return null
 
   return <>{children}</>
 }

@@ -4,9 +4,7 @@ export async function apiClient<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const token = typeof window !== 'undefined'
-    ? localStorage.getItem('admin_token')
-    : null
+  const token = localStorage.getItem('admin_token')
 
   const res = await fetch(`${BASE}/api/v1${path}`, {
     ...options,
