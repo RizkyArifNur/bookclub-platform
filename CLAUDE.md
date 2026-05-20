@@ -64,7 +64,7 @@ cd packages/backend && bunx prisma generate      # regenerate client after schem
 
 ### Authentication flow
 
-1. Member signs in with Google → frontend sends Google ID token to `POST /api/v1/auth/google`
+1. Member signs in with Google → Firebase SDK issues a Firebase ID token → frontend sends it to `POST /api/v1/auth/firebase`
 2. Backend verifies token, upserts user, returns a JWT access token
 3. JWT stored in `localStorage` under key `pustaka_token`
 4. All subsequent API calls send `Authorization: Bearer <token>`
@@ -89,13 +89,15 @@ cd packages/backend && bunx prisma generate      # regenerate client after schem
 ### Environment variables
 
 Backend env vars (set in `.env` / docker-compose):
-- `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`
+- `DATABASE_URL`, `JWT_SECRET`
+- `FIREBASE_SERVICE_ACCOUNT_JSON` (full service account JSON as a single-line string — see `docs/firebase-setup.md`)
 - `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`
-- `MEMBER_WEB_URL`, `ADMIN_WEB_URL` (used for CORS allowlist; defaults to localhost)
+- `MEMBER_WEB_URL`, `ADMIN_WEB_URL` (CORS allowlist; defaults to localhost)
 
-Frontend build-time vars:
+Frontend build-time vars (set in each package's `.env.local` for local dev):
+- `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`
 - `NEXT_PUBLIC_API_URL` (default `http://localhost:3001`)
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
+- See `docs/firebase-setup.md` for how to obtain Firebase values
 
 ### Dev infrastructure
 
