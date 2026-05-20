@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(idToken: string) {
     const res = await apiClient<{ accessToken: string; user: AuthUser }>(
-      '/auth/google',
+      '/auth/firebase',
       { method: 'POST', body: JSON.stringify({ idToken }), skipAuth: true }
     )
     localStorage.setItem(TOKEN_STORAGE_KEY, res.accessToken)
