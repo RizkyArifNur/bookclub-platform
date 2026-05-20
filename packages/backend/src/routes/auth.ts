@@ -1,35 +1,35 @@
 import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import { prisma }           from '../lib/prisma'
-import { verifyGoogleToken } from '../lib/google'
-import { signJwt }          from '../lib/jwt'
-import { requireAuth }      from '../middleware/auth'
+import { prisma }       from '../lib/prisma'
+import { firebaseAuth } from '../lib/firebase'
+import { signJwt }      from '../lib/jwt'
+import { requireAuth }  from '../middleware/auth'
 
 export const authRoutes = new Hono()
 
 authRoutes.post(
-  '/google',
+  '/firebase',
   zValidator('json', z.object({ idToken: z.string().min(1) })),
   async (c) => {
     const { idToken } = c.req.valid('json')
 
-    let googleUser
+    let decoded
     try {
-      googleUser = await verifyGoogleToken(idToken)
+      decoded = await firebaseAuth.verifyIdToken(idToken)
     } catch {
-      return c.json({ error: 'Invalid Google token' }, 400)
+      return c.json({ error: 'Invalid Firebase token' }, 400)
     }
 
-    let user = await prisma.user.findUnique({ where: { firebaseUid: googleUser.sub } })
+    let user = await prisma.user.findUnique({ where: { firebaseUid: decoded.uid } })
 
     if (!user) {
       user = await prisma.user.create({
         data: {
-          firebaseUid: googleUser.sub,
-          email:       googleUser.email,
-          name:        googleUser.name,
-          avatarUrl:   googleUser.picture,
+          firebaseUid: decoded.uid,
+          email:       decoded.email    ?? '',
+          name:        decoded.name     ?? decoded.email ?? 'User',
+          avatarUrl:   decoded.picture  ?? null,
         },
       })
     }
