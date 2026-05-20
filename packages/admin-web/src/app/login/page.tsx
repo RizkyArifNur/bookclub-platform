@@ -1,58 +1,39 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth'
 import { useRouter } from 'next/navigation'
 import { useAdminAuth } from '@/lib/auth'
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize: (cfg: { client_id: string; callback: (r: { credential: string }) => void }) => void
-          renderButton: (el: HTMLElement, cfg: object) => void
-        }
-      }
-    }
-  }
-}
+import { firebaseAuth } from '@/lib/firebase'
 
 export default function AdminLoginPage() {
   const { login, user } = useAdminAuth()
   const router = useRouter()
-  const btnRef = useRef<HTMLDivElement>(null)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (user?.role === 'ADMIN') { router.replace('/'); return }
+    if (user?.role === 'ADMIN') router.replace('/')
   }, [user, router])
 
-  useEffect(() => {
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''
-    function initGoogle() {
-      window.google?.accounts.id.initialize({
-        client_id: clientId,
-        callback: async ({ credential }) => {
-          try {
-            await login(credential)
-            router.replace('/')
-          } catch {
-            alert('Akses ditolak. Pastikan akun ini terdaftar sebagai Admin.')
-          }
-        },
-      })
-      if (btnRef.current) {
-        window.google?.accounts.id.renderButton(btnRef.current, {
-          theme: 'outline', size: 'large', text: 'signin_with',
-        })
+  async function handleSignIn() {
+    if (loading) return
+    setLoading(true)
+    try {
+      const result  = await signInWithPopup(firebaseAuth, new GoogleAuthProvider())
+      const idToken = await result.user.getIdToken()
+      await login(idToken)
+      router.replace('/')
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user') return
+      if (err?.code === 'auth/popup-blocked') {
+        alert('Pop-up diblokir browser. Izinkan pop-up untuk situs ini.')
+        return
       }
+      alert('Akses ditolak. Pastikan akun ini terdaftar sebagai Admin.')
+      console.error('Admin sign-in error', err)
+    } finally {
+      setLoading(false)
     }
-
-    if (window.google) { initGoogle(); return }
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.onload = initGoogle
-    document.head.appendChild(script)
-    return () => { document.head.removeChild(script) }
-  }, [login, router])
+  }
 
   return (
     <div style={{
@@ -65,7 +46,22 @@ export default function AdminLoginPage() {
           Admin · Bookclub Jepara
         </div>
         <hr className="rule" style={{ marginBottom: 32 }} />
-        <div ref={btnRef} />
+        <button
+          type="button"
+          onClick={handleSignIn}
+          disabled={loading}
+          style={{
+            padding: '10px 24px',
+            border: '0.5px solid var(--ink)',
+            background: 'transparent',
+            color: 'var(--ink)',
+            fontFamily: 'var(--font-meta)', fontSize: 12, letterSpacing: '0.06em',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.6 : 1,
+          }}
+        >
+          {loading ? 'Memuat...' : 'Masuk dengan Google'}
+        </button>
         <p style={{
           marginTop: 20, fontFamily: 'var(--font-body)', fontSize: 13,
           fontStyle: 'italic', color: 'var(--ink-mute)',
