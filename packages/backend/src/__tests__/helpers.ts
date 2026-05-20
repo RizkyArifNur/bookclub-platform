@@ -8,11 +8,11 @@ export async function createTestUser(overrides?: {
   const suffix = Math.random().toString(36).slice(2, 8)
   return prisma.user.create({
     data: {
-      googleId:  `google-${suffix}`,
-      email:     `test-${suffix}@example.com`,
-      name:      `Test User ${suffix}`,
-      role:      overrides?.role   ?? 'MEMBER',
-      status:    overrides?.status ?? 'ACTIVE',
+      firebaseUid: `firebase-${suffix}`,
+      email:       `test-${suffix}@example.com`,
+      name:        `Test User ${suffix}`,
+      role:        overrides?.role   ?? 'MEMBER',
+      status:      overrides?.status ?? 'ACTIVE',
     },
   })
 }

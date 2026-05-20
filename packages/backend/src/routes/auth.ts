@@ -21,15 +21,15 @@ authRoutes.post(
       return c.json({ error: 'Invalid Google token' }, 400)
     }
 
-    let user = await prisma.user.findUnique({ where: { googleId: googleUser.sub } })
+    let user = await prisma.user.findUnique({ where: { firebaseUid: googleUser.sub } })
 
     if (!user) {
       user = await prisma.user.create({
         data: {
-          googleId:  googleUser.sub,
-          email:     googleUser.email,
-          name:      googleUser.name,
-          avatarUrl: googleUser.picture,
+          firebaseUid: googleUser.sub,
+          email:       googleUser.email,
+          name:        googleUser.name,
+          avatarUrl:   googleUser.picture,
         },
       })
     }

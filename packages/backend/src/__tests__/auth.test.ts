@@ -16,9 +16,9 @@ describe('Auth routes', () => {
 
   afterAll(async () => {
     if (userId) await cleanupUser(userId)
-    // Also cleanup by googleId if test user was created
+    // Also cleanup by firebaseUid if test user was created
     const { prisma } = await import('../lib/prisma')
-    await prisma.user.deleteMany({ where: { googleId: 'g-test-sub-auth' } })
+    await prisma.user.deleteMany({ where: { firebaseUid: 'g-test-sub-auth' } })
   })
 
   it('POST /auth/google — creates new user and returns JWT', async () => {
