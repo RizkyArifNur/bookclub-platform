@@ -21,15 +21,19 @@ authRoutes.post(
       return c.json({ error: 'Invalid Firebase token' }, 400)
     }
 
+    if (!decoded.email) {
+      return c.json({ error: 'Sign-in provider must supply an email address' }, 400)
+    }
+
     let user = await prisma.user.findUnique({ where: { firebaseUid: decoded.uid } })
 
     if (!user) {
       user = await prisma.user.create({
         data: {
           firebaseUid: decoded.uid,
-          email:       decoded.email    ?? '',
-          name:        decoded.name     ?? decoded.email ?? 'User',
-          avatarUrl:   decoded.picture  ?? null,
+          email:       decoded.email,
+          name:        (decoded.name as string | undefined) ?? decoded.email,
+          avatarUrl:   decoded.picture ?? null,
         },
       })
     }
