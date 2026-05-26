@@ -39,7 +39,7 @@ export function HighlightPopover({ onHighlight, onComment }: HighlightPopoverPro
       }
 
       if (startOffset >= 0 && endOffset >= 0) {
-        setSelection({ text, startOffset, endOffset, x: rect.left + rect.width / 2, y: rect.top + window.scrollY - 60 })
+        setSelection({ text, startOffset, endOffset, x: rect.left + rect.width / 2, y: rect.top - 60 })
       }
     }
 
@@ -62,7 +62,7 @@ export function HighlightPopover({ onHighlight, onComment }: HighlightPopoverPro
 
   return (
     <div style={{
-      position:  'absolute',
+      position:  'fixed',
       left:      selection.x - 100,
       top:       selection.y,
       zIndex:    100,
@@ -73,7 +73,7 @@ export function HighlightPopover({ onHighlight, onComment }: HighlightPopoverPro
       boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
     }}>
       {actions.map(a => (
-        <button key={a.label} onClick={a.action} style={{
+        <button key={a.label} onMouseDown={e => e.preventDefault()} onClick={a.action} style={{
           padding:    '8px 14px',
           background: 'transparent',
           border:     'none',

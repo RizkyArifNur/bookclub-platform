@@ -46,7 +46,7 @@ export function AdminShell({
             Pustaka
           </div>
           <div className="smallcaps" style={{ marginTop: 4, fontSize: 9 }}>
-            Admin &nbsp;·&nbsp; Bookclub Jepara
+            Admin &nbsp;·&nbsp; Bookdate Jepara
           </div>
         </div>
 

@@ -6,6 +6,7 @@ export type Event = {
   posterUrl?: string; startTime: string; maxRsvp?: number; status: string
   createdBy: { id: string; name: string }
   _count: { rsvps: number }
+  myRsvp: { bookToBring?: string | null; departureKecamatan?: string | null; createdAt: string } | null
 }
 
 export const eventKeys = {

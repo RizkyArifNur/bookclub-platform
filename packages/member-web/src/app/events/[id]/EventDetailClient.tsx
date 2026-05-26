@@ -31,7 +31,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     setShowRsvpForm(false)
   }
 
-  const isFull = !!(event.maxRsvp && event._count.rsvps >= event.maxRsvp)
+  const isFull    = !!(event.maxRsvp && event._count.rsvps >= event.maxRsvp)
+  const hasRsvped = !!event.myRsvp
 
   return (
     <div style={{ minHeight: '100svh', background: 'var(--paper)', paddingBottom: 88 }}>
@@ -59,7 +60,34 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           {event.description}
         </p>
 
-        {user && !showRsvpForm && (
+        {/* Already RSVPed */}
+        {user && hasRsvped && (
+          <div style={{ marginTop: 24 }}>
+            <div style={{ padding: '14px 16px', background: 'var(--paper-2)', border: '0.5px solid var(--border)', marginBottom: 10 }}>
+              <div className="smallcaps" style={{ fontSize: 9, color: 'var(--brick)', marginBottom: 6 }}>✓ Kamu sudah terdaftar</div>
+              {event.myRsvp?.bookToBring && (
+                <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
+                  Buku: {event.myRsvp.bookToBring}
+                </div>
+              )}
+              {event.myRsvp?.departureKecamatan && (
+                <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
+                  Berangkat dari: {event.myRsvp.departureKecamatan}
+                </div>
+              )}
+            </div>
+            <button
+              onClick={() => cancelRsvp.mutate(id)}
+              disabled={cancelRsvp.isPending}
+              style={{ width: '100%', padding: '12px', background: 'transparent', border: '0.5px solid var(--ink-mute)', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink-mute)' }}
+            >
+              {cancelRsvp.isPending ? 'Membatalkan...' : 'Batalkan Kehadiran'}
+            </button>
+          </div>
+        )}
+
+        {/* Not yet RSVPed */}
+        {user && !hasRsvped && !showRsvpForm && (
           <button
             onClick={() => setShowRsvpForm(true)}
             disabled={isFull}
@@ -69,7 +97,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           </button>
         )}
 
-        {showRsvpForm && (
+        {!hasRsvped && showRsvpForm && (
           <div style={{ marginTop: 20, padding: '18px', background: 'var(--paper-2)', border: '0.5px solid var(--border)' }}>
             <div className="smallcaps" style={{ marginBottom: 14 }}>Detail Kehadiran</div>
             <div style={{ marginBottom: 14 }}>

@@ -1,12 +1,10 @@
-# Stage 1: Build Next.js static export
 FROM oven/bun:1-alpine AS builder
 WORKDIR /app
 
-COPY package.json ./
+COPY package.json bun.lockb* ./
 RUN bun install
 
 COPY . .
-# tsconfig.base.json is extended as ../../tsconfig.base.json from /app
 COPY tsconfig.base.json /tsconfig.base.json
 
 ARG NEXT_PUBLIC_API_URL
@@ -21,10 +19,17 @@ ENV NEXT_PUBLIC_FIREBASE_PROJECT_ID=$NEXT_PUBLIC_FIREBASE_PROJECT_ID
 ENV NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID
 
 RUN bun run build
-# Output: /app/out/
 
-# Stage 2: Serve with Nginx
-FROM nginx:alpine AS runner
-COPY --from=builder /app/out /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
+FROM oven/bun:1-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+
+EXPOSE 3000
+CMD ["node", "server.js"]

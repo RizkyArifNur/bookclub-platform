@@ -3,17 +3,19 @@ import { apiClient } from '../api'
 
 export type Story = {
   id: string; title: string; content: Record<string, unknown>; type: string; status: string
+  visibility: 'PUBLIC' | 'INTERNAL'; isAnonymous: boolean
   readMinutes: number; publishedAt: string | null; createdAt: string
-  author: { id: string; name: string; avatarUrl?: string; kecamatan?: string }
+  author: { id: string | null; name: string; avatarUrl?: string | null; kecamatan?: string | null }
   _count: { reactions: number; comments: number; highlights: number }
 }
 
 export const storyKeys = {
-  all:    ()    => ['stories'] as const,
-  feed:   ()    => ['stories', 'feed'] as const,
-  detail: (id: string) => ['stories', id] as const,
-  highlights: (id: string) => ['stories', id, 'highlights'] as const,
-  comments:   (id: string) => ['stories', id, 'comments'] as const,
+  all:               ()                 => ['stories'] as const,
+  feed:              ()                 => ['stories', 'feed'] as const,
+  detail:            (id: string)       => ['stories', id] as const,
+  highlights:        (id: string)       => ['stories', id, 'highlights'] as const,
+  comments:          (id: string)       => ['stories', id, 'comments'] as const,
+  highlightComments: (hid: string)      => ['highlights', hid, 'comments'] as const,
 }
 
 export function useStoriesFeed() {
@@ -52,7 +54,7 @@ export function useStoryComments(storyId: string) {
 export function useCreateStory() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: { title: string; content: Record<string, unknown>; type: string }) =>
+    mutationFn: (body: { title: string; content: Record<string, unknown>; type: string; visibility?: 'PUBLIC' | 'INTERNAL'; isAnonymous?: boolean }) =>
       apiClient<Story>('/stories', { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: storyKeys.feed() }),
   })
@@ -101,5 +103,25 @@ export function useCreateStoryComment() {
     mutationFn: ({ storyId, ...body }: { storyId: string; content?: string; reaction?: string; parentId?: string }) =>
       apiClient(`/stories/${storyId}/comments`, { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: (_, { storyId }) => qc.invalidateQueries({ queryKey: storyKeys.comments(storyId) }),
+  })
+}
+
+export function useHighlightComments(storyId: string, highlightId: string | null) {
+  return useQuery({
+    queryKey: storyKeys.highlightComments(highlightId ?? ''),
+    queryFn:  () => apiClient<any[]>(`/stories/${storyId}/highlights/${highlightId}/comments`),
+    enabled:  !!highlightId,
+  })
+}
+
+export function useCreateHighlightComment() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ storyId, highlightId, ...body }: { storyId: string; highlightId: string; content?: string; reaction?: string; parentId?: string }) =>
+      apiClient(`/stories/${storyId}/highlights/${highlightId}/comments`, { method: 'POST', body: JSON.stringify(body) }),
+    onSuccess: (_, { storyId, highlightId }) => {
+      qc.invalidateQueries({ queryKey: storyKeys.highlights(storyId) })
+      qc.invalidateQueries({ queryKey: storyKeys.highlightComments(highlightId) })
+    },
   })
 }

@@ -10,7 +10,10 @@ export function StoryCard({ story, index }: { story: Story; index: number }) {
       </div>
       <div style={{ flex: 1 }}>
         <div className="masthead" style={{ fontSize: 17, lineHeight: 1.15, color: 'var(--ink)' }}>{story.title}</div>
-        <div className="smallcaps" style={{ marginTop: 4 }}>{story.author.name}</div>
+        <div className="smallcaps" style={{ marginTop: 4, display: 'flex', gap: 8, alignItems: 'center' }}>
+          {story.author.name}
+          {story.visibility === 'INTERNAL' && <span style={{ fontSize: 8, color: 'var(--ink-mute)' }}>◉ Anggota</span>}
+        </div>
         <div style={{ marginTop: 6, fontFamily: 'var(--font-meta)', fontSize: 9.5, color: 'var(--ink-mute)', letterSpacing: '0.04em' }}>
           {story.readMinutes} mnt baca &nbsp;·&nbsp; {story._count.reactions} reaksi &nbsp;·&nbsp; {story._count.comments} komentar
         </div>

@@ -8,8 +8,8 @@ export const bookRoutes = new Hono()
 
 const bookSchema = z.object({
   title:  z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
-  rating: z.number().int().min(1).max(5),
+  author: z.string().max(200).optional(),
+  rating: z.number().int().min(1).max(5).optional(),
   year:   z.number().int().min(1000).max(2100).optional(),
 })
 

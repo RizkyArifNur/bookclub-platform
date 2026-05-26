@@ -12,7 +12,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development commands
 
-All local development runs via Docker Compose. Copy `.env.example` to `.env` first.
+### Daemon mode (preferred for remote development)
+
+Everything runs in the background via PM2 + Docker detached. This is the standard workflow when working remotely.
+
+```bash
+make start            # start all services + Cloudflare tunnels (idempotent)
+make stop             # stop everything (PM2 + Docker)
+make status           # show running processes
+make logs-tunnel      # see live public URLs (appear ~10s after start)
+make logs-member      # member-web output
+make logs-backend     # backend output
+make restart-member   # restart member-web (e.g. after env change)
+make restart-backend  # rebuild + restart backend container
+```
+
+After `make start`, the tunnel log shows the public URLs. Add the member-web URL to Firebase authorized domains once per session (URLs change on restart).
+
+### Interactive mode (all logs in terminal)
 
 ```bash
 make dev          # start all services (postgres, backend, minio, nginx)

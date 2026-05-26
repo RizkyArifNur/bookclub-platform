@@ -30,7 +30,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(stored)
       apiClient<{ id: string; name: string; role: 'MEMBER' | 'ADMIN'; status: 'ACTIVE' | 'FROZEN' | 'BANNED' }>('/users/me')
         .then(setUser)
-        .catch(() => { localStorage.removeItem(TOKEN_STORAGE_KEY); setToken(null) })
+        .catch((err) => {
+          // Only clear the token if it is actually invalid/expired (401/403).
+          // Network errors or server errors (5xx) should not force a re-login.
+          if (err?.status === 401 || err?.status === 403) {
+            localStorage.removeItem(TOKEN_STORAGE_KEY)
+            setToken(null)
+          }
+        })
         .finally(() => setLoading(false))
     } else {
       setLoading(false)

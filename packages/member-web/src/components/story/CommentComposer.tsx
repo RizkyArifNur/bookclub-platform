@@ -8,13 +8,14 @@ const HIGHLIGHT_REACTIONS = ['RESONANSI', 'TERCERAHKAN', 'CINTA', 'PERTANYAAN', 
 const HIGHLIGHT_LABELS    = ['Resonansi', 'Tercerahkan', 'Cinta', 'Pertanyaan', 'Pilu']
 
 type Props = {
-  type:           'story' | 'highlight'
-  highlightText?: string
-  onSubmit:       (body: { content?: string; reaction?: string }) => Promise<void>
-  onClose:        () => void
+  type:             'story' | 'highlight'
+  highlightText?:   string
+  replyingToName?:  string
+  onSubmit:         (body: { content?: string; reaction?: string }) => Promise<void>
+  onClose:          () => void
 }
 
-export function CommentComposer({ type, highlightText, onSubmit, onClose }: Props) {
+export function CommentComposer({ type, highlightText, replyingToName, onSubmit, onClose }: Props) {
   const [content,  setContent]  = useState('')
   const [reaction, setReaction] = useState<string | null>(null)
   const [loading,  setLoading]  = useState(false)
@@ -40,7 +41,14 @@ export function CommentComposer({ type, highlightText, onSubmit, onClose }: Prop
     >
       <div style={{ width: '100%', background: 'var(--paper)', borderTop: '1px solid var(--ink)', padding: '18px 22px 36px', maxHeight: '70vh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
-          <span className="smallcaps">{type === 'highlight' ? 'Komentar Sorotan' : 'Komentar Cerita'}</span>
+          <div>
+            <span className="smallcaps">{type === 'highlight' ? 'Komentar Sorotan' : 'Komentar Cerita'}</span>
+            {replyingToName && (
+              <span style={{ marginLeft: 8, fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--brick)' }}>
+                ↩ membalas {replyingToName}
+              </span>
+            )}
+          </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-mute)', fontSize: 18 }}>×</button>
         </div>
         {highlightText && (

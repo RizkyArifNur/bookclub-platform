@@ -63,8 +63,8 @@ function NewEventForm() {
         description: form.description,
         location: form.location,
         startTime: new Date(form.startTime).toISOString(),
-        maxRsvp: form.maxRsvp ? parseInt(form.maxRsvp) : null,
-        posterUrl: form.posterUrl || null,
+        ...(form.maxRsvp ? { maxRsvp: parseInt(form.maxRsvp) } : {}),
+        ...(form.posterUrl ? { posterUrl: form.posterUrl } : {}),
         status: 'UPCOMING',
       })
       router.push('/events')

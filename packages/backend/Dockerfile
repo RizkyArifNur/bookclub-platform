@@ -1,10 +1,11 @@
 FROM oven/bun:1-alpine AS base
 WORKDIR /app
+RUN apk add --no-cache openssl
 
 # Install production dependencies
 FROM base AS deps
-COPY package.json ./
-RUN bun install --production
+COPY package.json bun.lockb* ./
+RUN bun install --production --frozen-lockfile
 
 # Copy Prisma client (needed at runtime)
 FROM base AS runner

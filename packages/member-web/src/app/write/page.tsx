@@ -6,15 +6,15 @@ import { Rule } from '../../components/ui/Rule'
 import { RichEditor } from '../../components/editor/RichEditor'
 import type { Editor } from '@tiptap/react'
 
-export const dynamic = 'force-static'
-
 export default function WritePage() {
   const router  = useRouter()
   const create  = useCreateStory()
   const publish = usePublishStory()
-  const [title,   setTitle]   = useState('')
-  const [type,    setType]    = useState('CERPEN')
-  const [isEmpty, setIsEmpty] = useState(true)
+  const [title,       setTitle]       = useState('')
+  const [type,        setType]        = useState('CERPEN')
+  const [visibility,  setVisibility]  = useState<'PUBLIC' | 'INTERNAL'>('PUBLIC')
+  const [isAnonymous, setIsAnonymous] = useState(false)
+  const [isEmpty,     setIsEmpty]     = useState(true)
   const editorRef = useRef<Editor | null>(null)
 
   function handleReady(editor: Editor)  { editorRef.current = editor }
@@ -23,7 +23,7 @@ export default function WritePage() {
   async function handlePublish() {
     if (!editorRef.current) return
     const content = editorRef.current.getJSON()
-    const story = await create.mutateAsync({ title, content, type })
+    const story = await create.mutateAsync({ title, content, type, visibility, isAnonymous })
     await publish.mutateAsync(story.id)
     router.push(`/stories/${story.id}`)
   }
@@ -31,7 +31,7 @@ export default function WritePage() {
   async function handleDraft() {
     if (!editorRef.current) return
     const content = editorRef.current.getJSON()
-    await create.mutateAsync({ title, content, type })
+    await create.mutateAsync({ title, content, type, visibility, isAnonymous })
     router.push('/me')
   }
 
@@ -53,10 +53,34 @@ export default function WritePage() {
       </div>
       <Rule thin style={{ margin: '0 18px' }} />
 
-      <div style={{ padding: '22px 22px 0' }}>
-        <select value={type} onChange={e => setType(e.target.value)} style={{ fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', background: 'transparent', border: '0.5px solid var(--ink-mute)', padding: '4px 8px', marginBottom: 16, color: 'var(--ink-mute)' }}>
+      <div style={{ padding: '16px 22px 0', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+        {/* Story type */}
+        <select value={type} onChange={e => setType(e.target.value)} style={{ fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', background: 'transparent', border: '0.5px solid var(--ink-mute)', padding: '4px 8px', color: 'var(--ink-mute)', cursor: 'pointer' }}>
           {['CERPEN', 'PUISI', 'ESAI', 'LAINNYA'].map(t => <option key={t}>{t}</option>)}
         </select>
+
+        {/* Visibility */}
+        <select
+          value={visibility}
+          onChange={e => setVisibility(e.target.value as 'PUBLIC' | 'INTERNAL')}
+          style={{ fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', background: 'transparent', border: '0.5px solid var(--ink-mute)', padding: '4px 8px', color: 'var(--ink-mute)', cursor: 'pointer' }}
+        >
+          <option value="PUBLIC">◎ Publik</option>
+          <option value="INTERNAL">◉ Anggota</option>
+        </select>
+
+        {/* Author display */}
+        <select
+          value={isAnonymous ? 'anon' : 'named'}
+          onChange={e => setIsAnonymous(e.target.value === 'anon')}
+          style={{ fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', background: 'transparent', border: '0.5px solid var(--ink-mute)', padding: '4px 8px', color: 'var(--ink-mute)', cursor: 'pointer' }}
+        >
+          <option value="named">◎ Nama Tampil</option>
+          <option value="anon">◉ Anonim</option>
+        </select>
+      </div>
+
+      <div style={{ padding: '16px 22px 0' }}>
         <input
           value={title}
           onChange={e => setTitle(e.target.value)}

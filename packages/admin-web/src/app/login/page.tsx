@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
       <div style={{ textAlign: 'center', maxWidth: 360 }}>
         <div className="masthead" style={{ fontSize: 48, lineHeight: 1 }}>Pustaka</div>
         <div className="smallcaps" style={{ marginTop: 6, marginBottom: 32 }}>
-          Admin · Bookclub Jepara
+          Admin · Bookdate Jepara
         </div>
         <hr className="rule" style={{ marginBottom: 32 }} />
         <button

@@ -52,3 +52,25 @@ export const requireActive = createMiddleware<AuthVars>(async (c, next) => {
   }
   await next()
 })
+
+// Sets userId/role if a valid token is present, but does not reject unauthenticated requests
+export const optionalAuth = createMiddleware(async (c, next) => {
+  const auth = c.req.header('Authorization')
+  if (auth?.startsWith('Bearer ')) {
+    try {
+      const payload = await verifyJwt(auth.slice(7))
+      const user = await prisma.user.findUnique({
+        where:  { id: payload.sub },
+        select: { id: true, role: true, status: true },
+      })
+      if (user && user.status !== 'BANNED') {
+        c.set('userId',     user.id)
+        c.set('role',       user.role)
+        c.set('userStatus', user.status)
+      }
+    } catch {
+      // ignore invalid/expired token — treat as unauthenticated
+    }
+  }
+  await next()
+})

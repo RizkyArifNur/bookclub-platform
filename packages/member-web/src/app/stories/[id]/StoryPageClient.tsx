@@ -1,42 +1,104 @@
 'use client'
 import { useState, use } from 'react'
 import { useRouter }   from 'next/navigation'
-import { useStory, useStoryHighlights, useStoryComments, useReactToStory, useMarkRead, useCreateHighlight, useCreateStoryComment } from '../../../lib/queries/stories'
+import { useStory, useStoryHighlights, useStoryComments, useReactToStory, useMarkRead, useCreateHighlight, useCreateStoryComment, useCreateHighlightComment } from '../../../lib/queries/stories'
+import { useAuth }          from '../../../lib/auth'
 import { Fleuron }          from '../../../components/ui/Fleuron'
 import { Rule }             from '../../../components/ui/Rule'
 import { TabBar }           from '../../../components/ui/TabBar'
-import { HighlightPopover } from '../../../components/story/HighlightPopover'
-import { CommentComposer }  from '../../../components/story/CommentComposer'
-import { CommentThread }    from '../../../components/story/CommentThread'
+import { HighlightPopover }        from '../../../components/story/HighlightPopover'
+import { CommentComposer }          from '../../../components/story/CommentComposer'
+import { CommentThread }            from '../../../components/story/CommentThread'
+import { HighlightCommentSection }  from '../../../components/story/HighlightCommentSection'
 import { RichContent } from '../../../components/editor/RichContent'
 
 export default function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }      = use(params)
   const router      = useRouter()
-  const { data: story }      = useStory(id)
+  const { user }    = useAuth()
+  const { data: story, error }  = useStory(id)
   const { data: highlights = [] } = useStoryHighlights(id)
   const { data: comments  = [] } = useStoryComments(id)
 
-  const reactMutation    = useReactToStory()
-  const markReadMutation = useMarkRead()
-  const addHighlight     = useCreateHighlight()
-  const addComment       = useCreateStoryComment()
+  const reactMutation       = useReactToStory()
+  const markReadMutation    = useMarkRead()
+  const addHighlight        = useCreateHighlight()
+  const addComment          = useCreateStoryComment()
+  const addHighlightComment = useCreateHighlightComment()
 
-  const [composerMode, setComposerMode] = useState<null | 'story' | 'highlight'>(null)
-  const [pendingSelection, setPending]  = useState<any>(null)
-  const [activeTab, setActiveTab]       = useState<'cerita' | 'sorotan'>('cerita')
+  const [composerMode, setComposerMode]       = useState<null | 'story' | 'highlight'>(null)
+  const [pendingSelection, setPending]         = useState<any>(null)
+  const [pendingHighlightId, setPendingHlId]  = useState<string | null>(null)
+  const [replyingToId, setReplyingToId]        = useState<string | null>(null)
+  const [replyingToName, setReplyingToName]    = useState<string | null>(null)
+  const [expandedHighlightId, setExpandedHl]  = useState<string | null>(null)
+  const [activeTab, setActiveTab]             = useState<'cerita' | 'sorotan'>('cerita')
 
   useState(() => { if (story) markReadMutation.mutate(id) })
 
-  if (!story) return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
-
-  function handleHighlight(sel: any) {
-    addHighlight.mutate({ storyId: id, ...sel })
+  // INTERNAL story accessed without login
+  const requiresAuth = (error as any)?.status === 403
+  if (requiresAuth) {
+    return (
+      <div style={{ minHeight: '100svh', background: 'var(--paper)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 32px', gap: 24 }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 48, color: 'var(--brick)' }}>◉</div>
+        <h1 className="masthead" style={{ margin: 0, fontSize: 24, textAlign: 'center' }}>Tulisan untuk Anggota</h1>
+        <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: 14.5, lineHeight: 1.6, color: 'var(--ink-soft)', fontStyle: 'italic', textAlign: 'center', maxWidth: 280 }}>
+          Tulisan ini hanya dapat dibaca oleh anggota yang telah masuk.
+        </p>
+        <button
+          onClick={() => router.push('/login')}
+          style={{ padding: '12px 28px', background: 'var(--brick)', color: 'var(--paper-3)', border: 'none', fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer' }}
+        >
+          Masuk Sekarang
+        </button>
+        <button onClick={() => router.back()} className="smallcaps" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-mute)', fontSize: 10 }}>
+          ← Kembali
+        </button>
+      </div>
+    )
   }
 
-  function handleCommentOpen(sel: any) {
+  if (!story) return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
+
+  function requireLogin(action: () => void) {
+    if (!user) { router.push('/login'); return }
+    action()
+  }
+
+  function handleHighlight(sel: any) {
+    requireLogin(() => addHighlight.mutate({ storyId: id, ...sel }))
+  }
+
+  async function handleCommentOpen(sel: any) {
+    if (!user) { router.push('/login'); return }
+    const h = await addHighlight.mutateAsync({ storyId: id, ...sel })
+    setPendingHlId((h as any).id)
     setPending(sel)
+    setReplyingToId(null)
+    setReplyingToName(null)
     setComposerMode('highlight')
+  }
+
+  function openStoryReply(commentId: string, userName: string) {
+    setReplyingToId(commentId)
+    setReplyingToName(userName)
+    setComposerMode('story')
+  }
+
+  function openHighlightComment(highlightId: string, parentId?: string, parentName?: string) {
+    setPendingHlId(highlightId)
+    setReplyingToId(parentId ?? null)
+    setReplyingToName(parentName ?? null)
+    setComposerMode('highlight')
+  }
+
+  function closeComposer() {
+    setComposerMode(null)
+    setPending(null)
+    setPendingHlId(null)
+    setReplyingToId(null)
+    setReplyingToName(null)
   }
 
   return (
@@ -58,6 +120,9 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         <div style={{ display: 'flex', justifyContent: 'center' }}><Fleuron size={14} /></div>
         <div className="smallcaps" style={{ marginTop: 8 }}>
           oleh <span style={{ color: 'var(--ink)' }}>{story.author.name}</span>
+          {story.isAnonymous && (
+            <span style={{ color: 'var(--ink-mute)', marginLeft: 6, fontSize: 9 }}>· anonim</span>
+          )}
         </div>
         <div style={{ marginTop: 6, fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
           {story.readMinutes} menit baca &nbsp;·&nbsp; {story._count.reactions} reaksi
@@ -72,12 +137,18 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
       <div style={{ padding: '14px 22px 0' }}>
         <Rule thin />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0' }}>
-          <button onClick={() => reactMutation.mutate(id)} style={{ display: 'flex', gap: 12, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer' }}>
+          <button
+            onClick={() => requireLogin(() => reactMutation.mutate(id))}
+            style={{ display: 'flex', gap: 12, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer' }}
+          >
             <span style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: 'var(--brick)' }}>❦</span>
             <span style={{ fontFamily: 'var(--font-meta)', fontSize: 11 }}>{story._count.reactions} apresiasi</span>
           </button>
-          <button onClick={() => setComposerMode('story')} style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontFamily: 'var(--font-meta)', fontSize: 11 }}>
-            ✎ Komentar
+          <button
+            onClick={() => requireLogin(() => setComposerMode('story'))}
+            style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontFamily: 'var(--font-meta)', fontSize: 11 }}
+          >
+            ✎ {user ? 'Komentar' : 'Masuk untuk komentar'}
           </button>
         </div>
         <Rule thin />
@@ -96,9 +167,30 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
             </button>
           ))}
         </div>
-        {activeTab === 'cerita' && <CommentThread comments={comments} authorId={story.author.id} />}
+        {activeTab === 'cerita' && (
+          <>
+            <CommentThread
+              comments={comments}
+              authorId={story.author.id ?? ''}
+              onReply={user ? openStoryReply : undefined}
+            />
+            {user && (
+              <button
+                onClick={() => { setReplyingToId(null); setReplyingToName(null); setComposerMode('story') }}
+                style={{ marginTop: 8, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--brick)', letterSpacing: '0.05em', padding: 0 }}
+              >
+                ✎ Tulis komentar
+              </button>
+            )}
+          </>
+        )}
         {activeTab === 'sorotan' && (
           <div>
+            {highlights.length === 0 && (
+              <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-mute)', fontStyle: 'italic', padding: '16px 0' }}>
+                Belum ada sorotan. Pilih teks untuk menyoroti.
+              </p>
+            )}
             {highlights.map((h: any) => (
               <div key={h.id} style={{ padding: '12px 0', borderBottom: '0.5px solid var(--border)' }}>
                 {h.isEdited && (
@@ -109,9 +201,26 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
                 <blockquote style={{ borderLeft: '3px solid var(--brick)', paddingLeft: 10, margin: '0 0 6px', fontFamily: 'var(--font-body)', fontSize: 14, fontStyle: 'italic', color: 'var(--ink-soft)' }}>
                   "{h.text}"
                 </blockquote>
-                <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
-                  {h.user.name} · {h._count.comments} komentar
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
+                    {h.user.name}
+                  </span>
+                  <button
+                    onClick={() => setExpandedHl(expandedHighlightId === h.id ? null : h.id)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)', letterSpacing: '0.05em' }}
+                  >
+                    {expandedHighlightId === h.id ? '▲ Tutup' : `▼ ${h._count.comments} komentar`}
+                  </button>
                 </div>
+                {expandedHighlightId === h.id && (
+                  <HighlightCommentSection
+                    storyId={id}
+                    highlightId={h.id}
+                    showReply={!!user}
+                    onComment={() => openHighlightComment(h.id)}
+                    onReply={(commentId, userName) => openHighlightComment(h.id, commentId, userName)}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -122,8 +231,13 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         <CommentComposer
           type={composerMode}
           highlightText={composerMode === 'highlight' ? pendingSelection?.text : undefined}
-          onSubmit={body => addComment.mutateAsync({ storyId: id, ...body }).then(() => {})}
-          onClose={() => { setComposerMode(null); setPending(null) }}
+          replyingToName={replyingToName ?? undefined}
+          onSubmit={body =>
+            composerMode === 'highlight' && pendingHighlightId
+              ? addHighlightComment.mutateAsync({ storyId: id, highlightId: pendingHighlightId, parentId: replyingToId ?? undefined, ...body }).then(() => {})
+              : addComment.mutateAsync({ storyId: id, parentId: replyingToId ?? undefined, ...body }).then(() => {})
+          }
+          onClose={closeComposer}
         />
       )}
       <TabBar />

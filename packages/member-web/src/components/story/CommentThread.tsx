@@ -1,3 +1,4 @@
+'use client'
 import { Avatar } from '../ui/Avatar'
 
 type Comment = {
@@ -11,7 +12,12 @@ const REACTION_LABELS: Record<string, string> = {
   RESONANSI: 'Resonansi', TERCERAHKAN: 'Tercerahkan', CINTA: 'Cinta', PERTANYAAN: 'Pertanyaan',
 }
 
-function CommentItem({ comment, authorId, isReply = false }: { comment: Comment; authorId?: string; isReply?: boolean }) {
+function CommentItem({
+  comment, authorId, isReply = false, onReply,
+}: {
+  comment: Comment; authorId?: string; isReply?: boolean
+  onReply?: (id: string, name: string) => void
+}) {
   return (
     <div style={{ display: 'flex', gap: 10, padding: isReply ? '8px 0 8px 36px' : '10px 0', borderTop: '0.5px solid var(--border)' }}>
       <Avatar name={comment.user.name} size={28} />
@@ -39,19 +45,35 @@ function CommentItem({ comment, authorId, isReply = false }: { comment: Comment;
             "{comment.content}"
           </div>
         )}
-        {comment.replies?.map(r => <CommentItem key={r.id} comment={r} authorId={authorId} isReply />)}
+        {/* Reply button — only on top-level comments */}
+        {!isReply && onReply && (
+          <button
+            onClick={() => onReply(comment.id, comment.user.name)}
+            style={{ marginTop: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)', letterSpacing: '0.05em', padding: 0 }}
+          >
+            ↩ Balas
+          </button>
+        )}
+        {comment.replies?.map(r => (
+          <CommentItem key={r.id} comment={r} authorId={authorId} isReply />
+        ))}
       </div>
     </div>
   )
 }
 
-export function CommentThread({ comments, authorId }: { comments: Comment[]; authorId?: string }) {
+export function CommentThread({
+  comments, authorId, onReply,
+}: {
+  comments: Comment[]; authorId?: string
+  onReply?: (id: string, name: string) => void
+}) {
   if (comments.length === 0) {
     return <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-mute)', fontStyle: 'italic', padding: '16px 0' }}>Belum ada komentar.</p>
   }
   return (
     <div>
-      {comments.map(c => <CommentItem key={c.id} comment={c} authorId={authorId} />)}
+      {comments.map(c => <CommentItem key={c.id} comment={c} authorId={authorId} onReply={onReply} />)}
     </div>
   )
 }

@@ -9,9 +9,26 @@ export const userRoutes = new Hono()
 userRoutes.get('/me', requireAuth, async (c) => {
   const user = await prisma.user.findUnique({
     where:  { id: c.get('userId') },
-    select: { id: true, name: true, email: true, avatarUrl: true, bio: true, kecamatan: true, role: true, status: true, createdAt: true },
+    select: {
+      id: true, name: true, email: true, avatarUrl: true, bio: true,
+      kecamatan: true, role: true, status: true, createdAt: true,
+      _count: { select: { stories: true, bookReads: true } },
+    },
   })
   return c.json(user)
+})
+
+userRoutes.get('/me/stories', requireAuth, async (c) => {
+  const stories = await prisma.story.findMany({
+    where:   { authorId: c.get('userId') },
+    select: {
+      id: true, title: true, type: true, status: true,
+      visibility: true, isAnonymous: true, publishedAt: true, createdAt: true,
+      _count: { select: { reactions: true, comments: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  return c.json(stories)
 })
 
 userRoutes.patch(

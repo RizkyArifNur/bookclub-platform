@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { prisma }                     from '../lib/prisma'
-import { requireAuth, requireActive, requireAdmin } from '../middleware/auth'
+import { requireAuth, requireActive, requireAdmin, optionalAuth } from '../middleware/auth'
 
 export const eventRoutes = new Hono()
 
@@ -15,13 +15,22 @@ eventRoutes.get('/', async (c) => {
   return c.json(events)
 })
 
-eventRoutes.get('/:id', async (c) => {
+eventRoutes.get('/:id', optionalAuth, async (c) => {
   const event = await prisma.event.findUnique({
     where:   { id: c.req.param('id') },
     include: { createdBy: { select: { id: true, name: true } }, _count: { select: { rsvps: true } } },
   })
   if (!event) return c.notFound()
-  return c.json(event)
+
+  const userId = c.get('userId') as string | undefined
+  const myRsvp = userId
+    ? await prisma.eventRsvp.findUnique({
+        where:  { eventId_userId: { eventId: event.id, userId } },
+        select: { bookToBring: true, departureKecamatan: true, createdAt: true },
+      })
+    : null
+
+  return c.json({ ...event, myRsvp: myRsvp ?? null })
 })
 
 eventRoutes.post('/:id/rsvp', requireAuth, requireActive, async (c) => {

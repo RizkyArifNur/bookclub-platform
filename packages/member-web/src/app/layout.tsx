@@ -3,7 +3,7 @@ import { Providers } from '../components/providers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Pustaka — Bookclub Jepara',
+  title: 'Pustaka — Bookdate Jepara',
   description: 'Komunitas pembaca dan penulis di Jepara',
 }
 

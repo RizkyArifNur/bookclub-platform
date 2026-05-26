@@ -1,6 +1,5 @@
 'use client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { useState, type ReactNode } from 'react'
 import { AuthProvider } from '../lib/auth'
 
@@ -20,7 +19,6 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthProvider>
         {children}
       </AuthProvider>
-      {process.env.NODE_ENV === 'development' && <ReactQueryDevtools />}
     </QueryClientProvider>
   )
 }

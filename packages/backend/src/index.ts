@@ -23,7 +23,10 @@ app.use('*', cors({
       process.env.MEMBER_WEB_URL ?? 'http://localhost:3000',
       process.env.ADMIN_WEB_URL  ?? 'http://localhost:3002',
     ]
-    return allowed.includes(origin ?? '') ? origin : null
+    if (allowed.includes(origin ?? '')) return origin
+    // Allow Cloudflare quick-tunnel origins in development for remote testing
+    if (process.env.NODE_ENV === 'development' && origin?.endsWith('.trycloudflare.com')) return origin
+    return null
   },
   allowHeaders:  ['Authorization', 'Content-Type'],
   allowMethods:  ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],

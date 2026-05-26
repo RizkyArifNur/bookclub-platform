@@ -4,7 +4,7 @@ import { Providers } from '@/components/providers'
 
 export const metadata: Metadata = {
   title: 'Pustaka Admin',
-  description: 'Pengelolaan Bookclub Jepara',
+  description: 'Pengelolaan Bookdate Jepara',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

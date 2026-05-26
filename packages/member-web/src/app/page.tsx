@@ -27,6 +27,9 @@ export default function HomePage() {
               {featured.title}
             </h1>
             <div className="smallcaps" style={{ marginTop: 8 }}>oleh {featured.author.name}</div>
+            {featured.visibility === 'INTERNAL' && (
+              <div className="smallcaps" style={{ marginTop: 2, fontSize: 9, color: 'var(--ink-mute)' }}>◉ Hanya anggota</div>
+            )}
             <div style={{ display: 'flex', gap: 10, marginTop: 6, fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
               <span>{featured.readMinutes} mnt baca</span>
               <span>·</span>

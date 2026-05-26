@@ -13,7 +13,7 @@ export function Masthead({ edition, date }: { edition?: string; date?: string })
         Pustaka
       </h1>
       <div className="smallcaps" style={{ textAlign: 'center', marginBottom: 4 }}>
-        Bookclub Jepara &nbsp;·&nbsp; Sastra &amp; Komunitas
+        Bookdate Jepara &nbsp;·&nbsp; Sastra &amp; Komunitas
       </div>
       <Rule />
       <Rule thin style={{ marginTop: 2 }} />

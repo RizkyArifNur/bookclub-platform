@@ -1,24 +1,32 @@
 import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
-import { prisma }                     from '../lib/prisma'
-import { requireAuth, requireActive } from '../middleware/auth'
-import { markEditedHighlights }       from '../lib/highlights'
-import { calcReadMinutes }            from '../lib/story-content'
+import { prisma }                                    from '../lib/prisma'
+import { requireAuth, requireActive, optionalAuth }  from '../middleware/auth'
+import { markEditedHighlights }                      from '../lib/highlights'
+import { calcReadMinutes }                           from '../lib/story-content'
 
 const tiptapDoc = z.object({
   type:    z.literal('doc'),
   content: z.array(z.any()).optional(),
 })
 
+const ANON_AUTHOR = { id: null, name: 'Anonim', avatarUrl: null, kecamatan: null }
+
+function maskStory(story: any) {
+  return story.isAnonymous ? { ...story, author: ANON_AUTHOR } : story
+}
+
 export const storyRoutes = new Hono()
 
-storyRoutes.get('/', async (c) => {
+storyRoutes.get('/', optionalAuth, async (c) => {
+  const userId = (c as any).get('userId') as string | undefined
   const { cursor, limit = '20', type } = c.req.query()
   const take = Math.min(parseInt(limit), 50)
   const stories = await prisma.story.findMany({
     where: {
       status: 'PUBLISHED',
+      ...(userId ? {} : { visibility: 'PUBLIC' }),
       ...(type && { type: type as any }),
       ...(cursor && { publishedAt: { lt: new Date(cursor) } }),
     },
@@ -32,7 +40,7 @@ storyRoutes.get('/', async (c) => {
   const nextCursor = stories.length === take
     ? stories[stories.length - 1].publishedAt?.toISOString() ?? null
     : null
-  return c.json({ stories, nextCursor })
+  return c.json({ stories: stories.map(maskStory), nextCursor })
 })
 
 storyRoutes.post(
@@ -40,20 +48,23 @@ storyRoutes.post(
   requireAuth,
   requireActive,
   zValidator('json', z.object({
-    title:   z.string().min(1).max(200),
-    content: tiptapDoc,
-    type:    z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).default('CERPEN'),
+    title:       z.string().min(1).max(200),
+    content:     tiptapDoc,
+    type:        z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).default('CERPEN'),
+    visibility:  z.enum(['PUBLIC', 'INTERNAL']).default('PUBLIC'),
+    isAnonymous: z.boolean().default(false),
   })),
   async (c) => {
-    const { title, content, type } = c.req.valid('json')
+    const { title, content, type, visibility, isAnonymous } = c.req.valid('json')
     const story = await prisma.story.create({
-      data: { title, content, type, readMinutes: calcReadMinutes(content), authorId: c.get('userId') },
+      data: { title, content, type, visibility, isAnonymous, readMinutes: calcReadMinutes(content), authorId: c.get('userId') },
     })
     return c.json(story, 201)
   }
 )
 
-storyRoutes.get('/:id', async (c) => {
+storyRoutes.get('/:id', optionalAuth, async (c) => {
+  const userId = (c as any).get('userId') as string | undefined
   const story = await prisma.story.findUnique({
     where:   { id: c.req.param('id') },
     include: {
@@ -62,7 +73,10 @@ storyRoutes.get('/:id', async (c) => {
     },
   })
   if (!story || story.status === 'HIDDEN') return c.notFound()
-  return c.json(story)
+  if (story.visibility === 'INTERNAL' && !userId) {
+    return c.json({ error: 'Masuk untuk membaca tulisan ini', requiresAuth: true }, 403)
+  }
+  return c.json(maskStory(story))
 })
 
 storyRoutes.patch(
@@ -70,9 +84,11 @@ storyRoutes.patch(
   requireAuth,
   requireActive,
   zValidator('json', z.object({
-    title:   z.string().min(1).max(200).optional(),
-    content: tiptapDoc.optional(),
-    type:    z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).optional(),
+    title:       z.string().min(1).max(200).optional(),
+    content:     tiptapDoc.optional(),
+    type:        z.enum(['CERPEN', 'PUISI', 'ESAI', 'LAINNYA']).optional(),
+    visibility:  z.enum(['PUBLIC', 'INTERNAL']).optional(),
+    isAnonymous: z.boolean().optional(),
   })),
   async (c) => {
     const storyId = c.req.param('id')
@@ -89,10 +105,12 @@ storyRoutes.patch(
     const updated = await prisma.story.update({
       where: { id: storyId },
       data: {
-        ...(body.title   !== undefined && { title:   body.title }),
-        ...(body.content !== undefined && { content: body.content }),
-        ...(body.type    !== undefined && { type:    body.type }),
-        ...(body.content !== undefined && { readMinutes: calcReadMinutes(body.content) }),
+        ...(body.title       !== undefined && { title:       body.title }),
+        ...(body.content     !== undefined && { content:     body.content }),
+        ...(body.type        !== undefined && { type:        body.type }),
+        ...(body.visibility  !== undefined && { visibility:  body.visibility }),
+        ...(body.isAnonymous !== undefined && { isAnonymous: body.isAnonymous }),
+        ...(body.content     !== undefined && { readMinutes: calcReadMinutes(body.content) }),
       },
     })
     return c.json(updated)

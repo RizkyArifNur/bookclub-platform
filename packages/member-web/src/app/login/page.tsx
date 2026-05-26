@@ -5,7 +5,7 @@ import { Fleuron }      from '../../components/ui/Fleuron'
 import { Rule }         from '../../components/ui/Rule'
 import { GoogleSignIn } from '../../components/auth/GoogleSignIn'
 import { useAuth }      from '../../lib/auth'
-import { useUpdateProfile } from '../../lib/queries/users'
+import { useUpdateProfile, useAddBook } from '../../lib/queries/users'
 
 const KECAMATAN = [
   'Jepara', 'Tahunan', 'Mlonggo', 'Bangsri', 'Kembang',
@@ -13,40 +13,70 @@ const KECAMATAN = [
   'Kalinyamatan', 'Welahan', 'Mayong', 'Nalumsari', 'Kedung', 'Karimunjawa',
 ]
 
+type Step = 'login' | 'kecamatan' | 'books'
+
 export default function LoginPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
   const updateProfile = useUpdateProfile()
+  const addBook = useAddBook()
+
+  const [step, setStep] = useState<Step>('login')
   const [kecamatan, setKecamatan] = useState('')
-  const [step, setStep] = useState<'login' | 'setup'>('login')
+  const [bookInput, setBookInput] = useState('')
+  const [books, setBooks] = useState<string[]>([])
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (!loading && user) {
-      if ((user as any).kecamatan) router.push('/')
-      else setStep('setup')
+      if (!(user as any).kecamatan) setStep('kecamatan')
+      else router.push('/')
     }
   }, [user, loading])
 
-  async function handleSetupDone() {
-    if (!kecamatan) return
-    await updateProfile.mutateAsync({ kecamatan })
-    router.push('/')
+  async function handleKecamatanNext() {
+    if (kecamatan) {
+      await updateProfile.mutateAsync({ kecamatan })
+    }
+    setStep('books')
   }
 
-  if (step === 'setup') {
+  function addBookToList() {
+    const trimmed = bookInput.trim()
+    if (trimmed && !books.includes(trimmed)) setBooks(prev => [...prev, trimmed])
+    setBookInput('')
+  }
+
+  function removeBook(title: string) {
+    setBooks(prev => prev.filter(b => b !== title))
+  }
+
+  async function handleBooksDone() {
+    setSaving(true)
+    try {
+      await Promise.all(books.map(title => addBook.mutateAsync({ title })))
+    } finally {
+      setSaving(false)
+      router.push('/')
+    }
+  }
+
+  if (step === 'kecamatan') {
     return (
       <div style={{ minHeight: '100svh', background: 'var(--paper)', padding: '56px 0 110px' }}>
         <div style={{ padding: '14px 22px 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span className="smallcaps">Bab Satu</span>
-            <span className="smallcaps">Langkah 2 dari 2</span>
+            <span className="smallcaps">Langkah 1 dari 2</span>
+            <button onClick={() => setStep('books')} className="smallcaps" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-mute)', fontSize: 10 }}>
+              Lewati →
+            </button>
           </div>
           <Rule thin style={{ marginTop: 4 }} />
           <h1 className="masthead" style={{ margin: '20px 0 4px', fontSize: 30, lineHeight: 1.05 }}>
-            Lengkapi catatan diri
+            Di mana kamu tinggal?
           </h1>
           <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--ink-soft)', fontStyle: 'italic' }}>
-            Agar kami tahu di mana mencarimu.
+            Agar kami tahu di mana mencarimu. Bisa diubah nanti.
           </p>
         </div>
         <div style={{ padding: '24px 22px 0' }}>
@@ -66,19 +96,98 @@ export default function LoginPage() {
         <div style={{
           position: 'fixed', bottom: 0, left: 0, right: 0,
           background: 'var(--paper)', borderTop: '0.5px solid var(--ink)',
-          padding: '14px 22px 28px', display: 'flex', gap: 10,
+          padding: '14px 22px 28px',
         }}>
           <button
-            onClick={handleSetupDone}
-            disabled={!kecamatan || updateProfile.isPending}
+            onClick={handleKecamatanNext}
+            disabled={updateProfile.isPending}
             style={{
-              flex: 1, padding: '12px 16px', background: 'var(--brick)',
+              width: '100%', padding: '12px 16px', background: 'var(--brick)',
               color: 'var(--paper-3)', border: 'none',
               fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.08em',
-              textTransform: 'uppercase', opacity: !kecamatan ? 0.5 : 1, cursor: 'pointer',
+              textTransform: 'uppercase', cursor: 'pointer',
             }}
           >
-            {updateProfile.isPending ? 'Menyimpan...' : 'Lanjutkan →'}
+            {updateProfile.isPending ? 'Menyimpan...' : kecamatan ? 'Lanjutkan →' : 'Lewati →'}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (step === 'books') {
+    return (
+      <div style={{ minHeight: '100svh', background: 'var(--paper)', padding: '56px 0 110px' }}>
+        <div style={{ padding: '14px 22px 0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span className="smallcaps">Langkah 2 dari 2</span>
+            <button onClick={() => router.push('/')} className="smallcaps" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-mute)', fontSize: 10 }}>
+              Lewati →
+            </button>
+          </div>
+          <Rule thin style={{ marginTop: 4 }} />
+          <h1 className="masthead" style={{ margin: '20px 0 4px', fontSize: 30, lineHeight: 1.05 }}>
+            Buku apa yang sudah kamu baca?
+          </h1>
+          <p style={{ margin: 0, fontFamily: 'var(--font-body)', fontSize: 14.5, lineHeight: 1.5, color: 'var(--ink-soft)', fontStyle: 'italic' }}>
+            Ceritakan bacaanmu. Ini opsional dan bisa ditambah kapan saja.
+          </p>
+        </div>
+
+        <div style={{ padding: '24px 22px 0' }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              value={bookInput}
+              onChange={e => setBookInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addBookToList()}
+              placeholder="Judul buku..."
+              style={{
+                flex: 1, padding: '10px 12px', border: '0.5px solid var(--ink)',
+                background: 'var(--paper-3)', fontFamily: 'var(--font-body)', fontSize: 14,
+                color: 'var(--ink)', outline: 'none',
+              }}
+            />
+            <button
+              onClick={addBookToList}
+              disabled={!bookInput.trim()}
+              style={{
+                padding: '10px 14px', background: 'var(--ink)', color: 'var(--paper-3)',
+                border: 'none', fontFamily: 'var(--font-meta)', fontSize: 10,
+                letterSpacing: '0.06em', cursor: 'pointer', opacity: !bookInput.trim() ? 0.4 : 1,
+              }}
+            >
+              + Tambah
+            </button>
+          </div>
+
+          {books.length > 0 && (
+            <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {books.map(b => (
+                <div key={b} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', border: '0.5px solid var(--border)', background: 'var(--paper-2)' }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)' }}>{b}</span>
+                  <button onClick={() => removeBook(b)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-mute)', fontSize: 14 }}>×</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={{
+          position: 'fixed', bottom: 0, left: 0, right: 0,
+          background: 'var(--paper)', borderTop: '0.5px solid var(--ink)',
+          padding: '14px 22px 28px',
+        }}>
+          <button
+            onClick={handleBooksDone}
+            disabled={saving}
+            style={{
+              width: '100%', padding: '12px 16px', background: 'var(--brick)',
+              color: 'var(--paper-3)', border: 'none',
+              fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.08em',
+              textTransform: 'uppercase', cursor: 'pointer',
+            }}
+          >
+            {saving ? 'Menyimpan...' : books.length > 0 ? 'Simpan & Masuk →' : 'Masuk →'}
           </button>
         </div>
       </div>
@@ -93,7 +202,7 @@ export default function LoginPage() {
           Pustaka
         </div>
         <div className="smallcaps" style={{ textAlign: 'center', marginTop: 6 }}>
-          Bookclub &nbsp;·&nbsp; Jepara
+          Bookdate &nbsp;·&nbsp; Jepara
         </div>
         <Rule style={{ marginTop: 8 }} />
         <Rule thin style={{ marginTop: 2 }} />
