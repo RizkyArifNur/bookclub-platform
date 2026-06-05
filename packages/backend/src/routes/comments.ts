@@ -66,3 +66,25 @@ commentRoutes.delete('/:id/comments/:cid', requireAuth, async (c) => {
   await prisma.storyComment.delete({ where: { id: comment.id } })
   return c.json({ ok: true })
 })
+
+commentRoutes.post(
+  '/:id/comments/:cid/report',
+  requireAuth,
+  zValidator('json', z.object({ reason: z.string().min(1).max(500) })),
+  async (c) => {
+    try {
+      await prisma.report.create({
+        data: {
+          reporterId: c.get('userId'),
+          targetType: 'COMMENT',
+          targetId:   c.req.param('cid'),
+          reason:     c.req.valid('json').reason,
+        },
+      })
+      return c.json({ ok: true }, 201)
+    } catch (e: any) {
+      if (e?.code === 'P2002') return c.json({ ok: true })
+      throw e
+    }
+  }
+)
