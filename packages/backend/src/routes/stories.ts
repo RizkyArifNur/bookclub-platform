@@ -175,14 +175,19 @@ storyRoutes.post(
   requireAuth,
   zValidator('json', z.object({ reason: z.string().min(1).max(500) })),
   async (c) => {
-    const report = await prisma.report.create({
-      data: {
-        reporterId: c.get('userId'),
-        targetType: 'STORY',
-        targetId:   c.req.param('id'),
-        reason:     c.req.valid('json').reason,
-      },
-    })
-    return c.json(report, 201)
+    try {
+      await prisma.report.create({
+        data: {
+          reporterId: c.get('userId'),
+          targetType: 'STORY',
+          targetId:   c.req.param('id'),
+          reason:     c.req.valid('json').reason,
+        },
+      })
+      return c.json({ ok: true }, 201)
+    } catch (e: any) {
+      if (e?.code === 'P2002') return c.json({ ok: true })
+      throw e
+    }
   }
 )
