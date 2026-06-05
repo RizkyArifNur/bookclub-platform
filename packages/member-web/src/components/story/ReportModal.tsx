@@ -20,6 +20,7 @@ export function ReportModal({ targetType, targetId, storyId, onClose }: ReportMo
   const [selected, setSelected] = useState<string | null>(null)
   const [custom, setCustom]     = useState('')
   const [done, setDone]         = useState(false)
+  const [error, setError]       = useState(false)
 
   const reportStory   = useReportStory()
   const reportComment = useReportComment()
@@ -34,13 +35,18 @@ export function ReportModal({ targetType, targetId, storyId, onClose }: ReportMo
 
   async function handleSubmit() {
     if (!canSubmit) return
-    if (targetType === 'STORY') {
-      await reportStory.mutateAsync({ id: targetId, reason: finalReason })
-    } else {
-      await reportComment.mutateAsync({ storyId, commentId: targetId, reason: finalReason })
+    setError(false)
+    try {
+      if (targetType === 'STORY') {
+        await reportStory.mutateAsync({ id: targetId, reason: finalReason })
+      } else {
+        await reportComment.mutateAsync({ storyId, commentId: targetId, reason: finalReason })
+      }
+      setDone(true)
+      setTimeout(onClose, 2500)
+    } catch {
+      setError(true)
     }
-    setDone(true)
-    setTimeout(onClose, 2000)
   }
 
   return (
@@ -118,6 +124,11 @@ export function ReportModal({ targetType, targetId, storyId, onClose }: ReportMo
               />
             </div>
 
+            {error && (
+              <div style={{ marginBottom: 10, fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--brick)', textAlign: 'center' }}>
+                Gagal mengirim laporan. Silakan coba lagi.
+              </div>
+            )}
             <button
               onClick={handleSubmit}
               disabled={!canSubmit}

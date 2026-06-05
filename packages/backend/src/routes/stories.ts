@@ -173,14 +173,17 @@ storyRoutes.post('/:id/react', requireAuth, requireActive, async (c) => {
 storyRoutes.post(
   '/:id/report',
   requireAuth,
+  requireActive,
   zValidator('json', z.object({ reason: z.string().min(1).max(500) })),
   async (c) => {
+    const story = await prisma.story.findUnique({ where: { id: c.req.param('id') }, select: { id: true } })
+    if (!story) return c.notFound()
     try {
       await prisma.report.create({
         data: {
           reporterId: c.get('userId'),
           targetType: 'STORY',
-          targetId:   c.req.param('id'),
+          targetId:   story.id,
           reason:     c.req.valid('json').reason,
         },
       })

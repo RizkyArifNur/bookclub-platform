@@ -70,14 +70,17 @@ commentRoutes.delete('/:id/comments/:cid', requireAuth, async (c) => {
 commentRoutes.post(
   '/:id/comments/:cid/report',
   requireAuth,
+  requireActive,
   zValidator('json', z.object({ reason: z.string().min(1).max(500) })),
   async (c) => {
+    const comment = await prisma.storyComment.findUnique({ where: { id: c.req.param('cid') }, select: { id: true, storyId: true } })
+    if (!comment || comment.storyId !== c.req.param('id')) return c.notFound()
     try {
       await prisma.report.create({
         data: {
           reporterId: c.get('userId'),
           targetType: 'COMMENT',
-          targetId:   c.req.param('cid'),
+          targetId:   comment.id,
           reason:     c.req.valid('json').reason,
         },
       })
