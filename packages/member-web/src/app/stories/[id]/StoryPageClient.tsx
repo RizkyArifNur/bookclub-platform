@@ -10,6 +10,7 @@ import { HighlightPopover }        from '../../../components/story/HighlightPopo
 import { CommentComposer }          from '../../../components/story/CommentComposer'
 import { CommentThread }            from '../../../components/story/CommentThread'
 import { HighlightCommentSection }  from '../../../components/story/HighlightCommentSection'
+import { ReportModal } from '../../../components/story/ReportModal'
 import { RichContent } from '../../../components/editor/RichContent'
 
 export default function StoryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +28,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
   const addHighlightComment = useCreateHighlightComment()
 
   const [composerMode, setComposerMode]       = useState<null | 'story' | 'highlight'>(null)
+  const [reportTarget, setReportTarget] = useState<{ type: 'STORY' | 'COMMENT'; id: string } | null>(null)
   const [pendingSelection, setPending]         = useState<any>(null)
   const [pendingHighlightId, setPendingHlId]  = useState<string | null>(null)
   const [replyingToId, setReplyingToId]        = useState<string | null>(null)
@@ -144,12 +146,22 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
             <span style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: 'var(--brick)' }}>❦</span>
             <span style={{ fontFamily: 'var(--font-meta)', fontSize: 11 }}>{story._count.reactions} apresiasi</span>
           </button>
-          <button
-            onClick={() => requireLogin(() => setComposerMode('story'))}
-            style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontFamily: 'var(--font-meta)', fontSize: 11 }}
-          >
-            ✎ {user ? 'Komentar' : 'Masuk untuk komentar'}
-          </button>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            {user && story.author.id && user.id !== story.author.id && (
+              <button
+                onClick={() => setReportTarget({ type: 'STORY', id: story.id })}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-faint)', letterSpacing: '0.04em' }}
+              >
+                ⚑ Laporkan
+              </button>
+            )}
+            <button
+              onClick={() => requireLogin(() => setComposerMode('story'))}
+              style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontFamily: 'var(--font-meta)', fontSize: 11 }}
+            >
+              ✎ {user ? 'Komentar' : 'Masuk untuk komentar'}
+            </button>
+          </div>
         </div>
         <Rule thin />
       </div>
@@ -173,6 +185,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
               comments={comments}
               authorId={story.author.id ?? ''}
               onReply={user ? openStoryReply : undefined}
+              onReport={user ? (commentId) => setReportTarget({ type: 'COMMENT', id: commentId }) : undefined}
             />
             {user && (
               <button
@@ -238,6 +251,14 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
               : addComment.mutateAsync({ storyId: id, parentId: replyingToId ?? undefined, ...body }).then(() => {})
           }
           onClose={closeComposer}
+        />
+      )}
+      {reportTarget && (
+        <ReportModal
+          targetType={reportTarget.type}
+          targetId={reportTarget.id}
+          storyId={id}
+          onClose={() => setReportTarget(null)}
         />
       )}
       <TabBar />
