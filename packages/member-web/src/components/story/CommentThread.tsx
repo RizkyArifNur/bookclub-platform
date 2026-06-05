@@ -13,10 +13,11 @@ const REACTION_LABELS: Record<string, string> = {
 }
 
 function CommentItem({
-  comment, authorId, isReply = false, onReply,
+  comment, authorId, currentUserId, isReply = false, onReply, onReport,
 }: {
-  comment: Comment; authorId?: string; isReply?: boolean
+  comment: Comment; authorId?: string; currentUserId?: string; isReply?: boolean
   onReply?: (id: string, name: string) => void
+  onReport?: (id: string) => void
 }) {
   return (
     <div style={{ display: 'flex', gap: 10, padding: isReply ? '8px 0 8px 36px' : '10px 0', borderTop: '0.5px solid var(--border)' }}>
@@ -45,17 +46,26 @@ function CommentItem({
             "{comment.content}"
           </div>
         )}
-        {/* Reply button — only on top-level comments */}
-        {!isReply && onReply && (
-          <button
-            onClick={() => onReply(comment.id, comment.user.name)}
-            style={{ marginTop: 5, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)', letterSpacing: '0.05em', padding: 0 }}
-          >
-            ↩ Balas
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: 12, marginTop: 5 }}>
+          {!isReply && onReply && (
+            <button
+              onClick={() => onReply(comment.id, comment.user.name)}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)', letterSpacing: '0.05em', padding: 0 }}
+            >
+              ↩ Balas
+            </button>
+          )}
+          {onReport && currentUserId && comment.user.id !== currentUserId && (
+            <button
+              onClick={() => onReport(comment.id)}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-faint)', letterSpacing: '0.04em', padding: 0 }}
+            >
+              Laporkan
+            </button>
+          )}
+        </div>
         {comment.replies?.map(r => (
-          <CommentItem key={r.id} comment={r} authorId={authorId} isReply />
+          <CommentItem key={r.id} comment={r} authorId={authorId} currentUserId={currentUserId} isReply onReport={onReport} />
         ))}
       </div>
     </div>
@@ -63,17 +73,27 @@ function CommentItem({
 }
 
 export function CommentThread({
-  comments, authorId, onReply,
+  comments, authorId, currentUserId, onReply, onReport,
 }: {
-  comments: Comment[]; authorId?: string
+  comments: Comment[]; authorId?: string; currentUserId?: string
   onReply?: (id: string, name: string) => void
+  onReport?: (id: string) => void
 }) {
   if (comments.length === 0) {
     return <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-mute)', fontStyle: 'italic', padding: '16px 0' }}>Belum ada komentar.</p>
   }
   return (
     <div>
-      {comments.map(c => <CommentItem key={c.id} comment={c} authorId={authorId} onReply={onReply} />)}
+      {comments.map(c => (
+        <CommentItem
+          key={c.id}
+          comment={c}
+          authorId={authorId}
+          currentUserId={currentUserId}
+          onReply={onReply}
+          onReport={onReport}
+        />
+      ))}
     </div>
   )
 }

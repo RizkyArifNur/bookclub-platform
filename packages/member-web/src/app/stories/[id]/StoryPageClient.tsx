@@ -184,6 +184,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
             <CommentThread
               comments={comments}
               authorId={story.author.id ?? ''}
+              currentUserId={user?.id}
               onReply={user ? openStoryReply : undefined}
               onReport={user ? (commentId) => setReportTarget({ type: 'COMMENT', id: commentId }) : undefined}
             />
