@@ -240,7 +240,7 @@ model Event {
   createdBy   User        @relation(fields: [createdById], references: [id])
   title       String
   description String      @db.Text
-  location    String
+  location    String?
   posterUrl   String?
   startTime   DateTime
   maxRsvp     Int?
@@ -276,6 +276,8 @@ model Report {
   reason     String
   status     ReportStatus @default(PENDING)
   createdAt  DateTime     @default(now())
+
+  @@unique([reporterId, targetType, targetId])
 }
 
 model AdminAction {
