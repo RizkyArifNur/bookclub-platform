@@ -125,3 +125,17 @@ export function useCreateHighlightComment() {
     },
   })
 }
+
+export function useReportStory() {
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      apiClient(`/stories/${id}/report`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  })
+}
+
+export function useReportComment() {
+  return useMutation({
+    mutationFn: ({ storyId, commentId, reason }: { storyId: string; commentId: string; reason: string }) =>
+      apiClient(`/stories/${storyId}/comments/${commentId}/report`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  })
+}
