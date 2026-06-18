@@ -8,7 +8,7 @@ import Image from '@tiptap/extension-image'
 import CharacterCount from '@tiptap/extension-character-count'
 import Placeholder from '@tiptap/extension-placeholder'
 import imageCompression from 'browser-image-compression'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
 import { CustomParagraph } from './CustomParagraph'
@@ -80,14 +80,8 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     onUpdate: ({ editor }) => onUpdate?.(editor),
   })
 
-  const [isUploading, setIsUploading]   = useState(false)
-  const [uploadErrors, setUploadErrors] = useState<string[]>([])
-  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const mountedRef    = useRef(true)
-
   const onReadyRef = useRef(onReady)
   useEffect(() => { onReadyRef.current = onReady })
-  useEffect(() => { return () => { mountedRef.current = false; if (errorTimerRef.current) clearTimeout(errorTimerRef.current) } }, [])
 
   useEffect(() => {
     if (editor) onReadyRef.current?.(editor)
@@ -95,10 +89,22 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
 
   if (!editor) return null
 
-  function showErrors(errors: string[]) {
-    if (errorTimerRef.current) clearTimeout(errorTimerRef.current)
-    setUploadErrors(errors)
-    errorTimerRef.current = setTimeout(() => setUploadErrors([]), 4000)
+  function replaceImageSrc(fromSrc: string, toSrc: string) {
+    editor!.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'image' && node.attrs.src === fromSrc) {
+        const tr = editor!.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: toSrc })
+        editor!.view.dispatch(tr)
+      }
+    })
+  }
+
+  function removeImageSrc(src: string) {
+    editor!.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'image' && node.attrs.src === src) {
+        const tr = editor!.state.tr.delete(pos, pos + node.nodeSize)
+        editor!.view.dispatch(tr)
+      }
+    })
   }
 
   function handleLink() {
@@ -114,6 +120,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     input.type = 'file'
     input.accept = 'image/*'
     input.multiple = true
+    input.style.display = 'none'
     document.body.appendChild(input)
     input.onchange = async () => {
       document.body.removeChild(input)
@@ -128,14 +135,14 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
         else validFiles.push(file)
       }
 
-      if (validFiles.length === 0) {
-        showErrors(errors)
-        return
-      }
+      if (errors.length > 0) alert(errors.join('\n'))
+      if (validFiles.length === 0) return
 
-      setIsUploading(true)
-
-      await Promise.all(validFiles.map(async (file) => {
+      validFiles.forEach(async (file) => {
+        const previewUrl = URL.createObjectURL(file)
+        if (!editor!.isDestroyed) {
+          editor!.chain().focus().setImage({ src: previewUrl }).run()
+        }
         try {
           const compressed = await imageCompression(file, {
             maxSizeMB: 2,
@@ -154,18 +161,14 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
             headers: { 'Content-Type': 'image/webp' },
           })
           if (!res.ok) throw new Error(`HTTP ${res.status}`)
-          if (!editor!.isDestroyed) {
-            editor!.chain().focus().setImage({ src: publicUrl }).run()
-          }
+          if (!editor!.isDestroyed) replaceImageSrc(previewUrl, publicUrl)
+          URL.revokeObjectURL(previewUrl)
         } catch {
-          errors.push(`${file.name} gagal diunggah`)
+          if (!editor!.isDestroyed) removeImageSrc(previewUrl)
+          URL.revokeObjectURL(previewUrl)
+          alert(`${file.name} gagal diunggah`)
         }
-      }))
-
-      if (mountedRef.current) {
-        setIsUploading(false)
-        if (errors.length > 0) showErrors(errors)
-      }
+      })
     }
     input.click()
   }
@@ -215,13 +218,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
             onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
           <Sep />
-          <TBtn
-            label={isUploading ? '⏳' : '🖼'}
-            title="Sisipkan gambar"
-            active={false}
-            disabled={isUploading}
-            onClick={handleImage}
-          />
+          <TBtn label="🖼" title="Sisipkan gambar" active={false} onClick={handleImage} />
         </div>
         {/* Inline-format row */}
         <div style={{ ...row, borderTop: '0.5px solid var(--border)' }}>
@@ -240,18 +237,9 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           <TBtn label="Tab" title="Sisipkan inden" active={false}
             onClick={() => editor.chain().focus().insertContent('\t').run()} />
         </div>
-        {/* Error strip — only shown when upload errors exist */}
-        {uploadErrors.length > 0 && (
-          <div style={{ ...row, borderTop: '0.5px solid var(--border)', flexWrap: 'wrap', gap: 8 }}>
-            {uploadErrors.map((e, i) => (
-              <span key={i} className="smallcaps" style={{ fontSize: 9, color: 'var(--brick)', letterSpacing: '0.06em' }}>
-                {e}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
 
+      <style>{'.ProseMirror img[src^="blob:"]{opacity:0.45;transition:opacity 0.2s}'}</style>
       <EditorContent editor={editor} style={{ paddingTop: 14 }} />
 
       <div style={{

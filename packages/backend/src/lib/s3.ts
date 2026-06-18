@@ -27,7 +27,10 @@ export async function getUploadUrl(
     ContentType: contentType,
   })
 
-  const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 })
+  const rawUrl    = await getSignedUrl(s3, command, { expiresIn: 300 })
+  const uploadUrl = process.env.S3_PRESIGN_BASE
+    ? rawUrl.replace(process.env.S3_ENDPOINT!, process.env.S3_PRESIGN_BASE)
+    : rawUrl
   const publicUrl = `${process.env.S3_PUBLIC_URL}/${key}`
 
   return { uploadUrl, publicUrl, key }
