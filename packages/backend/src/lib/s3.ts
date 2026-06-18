@@ -14,6 +14,7 @@ export const s3 = new S3Client({
 })
 
 export async function getUploadUrl(
+  // Keep in sync with the Zod enum in routes/media.ts
   folder: 'avatars' | 'posters' | 'story-images',
   contentType: string
 ): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {

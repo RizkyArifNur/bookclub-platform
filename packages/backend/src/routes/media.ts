@@ -10,6 +10,7 @@ mediaRoutes.post(
   '/upload-url',
   requireAuth,
   zValidator('json', z.object({
+    // Keep in sync with getUploadUrl in lib/s3.ts
     folder:      z.enum(['avatars', 'posters', 'story-images']),
     contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   })),
