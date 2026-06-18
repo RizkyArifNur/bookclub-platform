@@ -83,9 +83,11 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
   const [isUploading, setIsUploading]   = useState(false)
   const [uploadErrors, setUploadErrors] = useState<string[]>([])
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const mountedRef    = useRef(true)
 
   const onReadyRef = useRef(onReady)
   useEffect(() => { onReadyRef.current = onReady })
+  useEffect(() => { return () => { mountedRef.current = false; if (errorTimerRef.current) clearTimeout(errorTimerRef.current) } }, [])
 
   useEffect(() => {
     if (editor) onReadyRef.current?.(editor)
@@ -160,8 +162,10 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
         }
       }))
 
-      setIsUploading(false)
-      if (errors.length > 0) showErrors(errors)
+      if (mountedRef.current) {
+        setIsUploading(false)
+        if (errors.length > 0) showErrors(errors)
+      }
     }
     input.click()
   }
