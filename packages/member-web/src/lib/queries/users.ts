@@ -62,3 +62,11 @@ export function useFollow(targetId: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.profile(targetId) }),
   })
 }
+
+export function useMarkOnboarded() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiClient('/users/me/onboard', { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.me() }),
+  })
+}
