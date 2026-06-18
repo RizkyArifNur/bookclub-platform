@@ -14,7 +14,7 @@ export const s3 = new S3Client({
 })
 
 export async function getUploadUrl(
-  folder: 'avatars' | 'posters',
+  folder: 'avatars' | 'posters' | 'story-images',
   contentType: string
 ): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {
   const ext = contentType.split('/')[1] ?? 'bin'

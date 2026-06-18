@@ -10,7 +10,7 @@ mediaRoutes.post(
   '/upload-url',
   requireAuth,
   zValidator('json', z.object({
-    folder:      z.enum(['avatars', 'posters']),
+    folder:      z.enum(['avatars', 'posters', 'story-images']),
     contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   })),
   async (c) => {
