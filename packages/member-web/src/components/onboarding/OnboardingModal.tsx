@@ -111,11 +111,13 @@ export function OnboardingModal({ onClose }: OnboardingModalProps) {
           {step >= 1 && step <= 3 && (
             <button
               onClick={() => setStep(s => s + 1)}
+              disabled={isPending}
               style={{
-                background: 'none', border: 'none', cursor: 'pointer',
+                background: 'none', border: 'none', cursor: isPending ? 'default' : 'pointer',
                 fontFamily: 'var(--font-meta)', fontSize: 10,
                 letterSpacing: '0.06em', textTransform: 'uppercase',
                 color: 'var(--ink-mute)', padding: '4px',
+                opacity: isPending ? 0.4 : 1,
               }}
             >
               Lewati

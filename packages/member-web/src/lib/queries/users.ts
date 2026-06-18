@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '../api'
+import { useAuth } from '../auth'
 
 export const userKeys = {
   me:        () => ['users', 'me'] as const,
@@ -10,7 +11,8 @@ export const userKeys = {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: userKeys.me(), queryFn: () => apiClient<any>('/users/me') })
+  const { token } = useAuth()
+  return useQuery({ queryKey: userKeys.me(), queryFn: () => apiClient<any>('/users/me'), enabled: !!token })
 }
 
 export function useUserProfile(id: string) {

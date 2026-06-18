@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { prisma }      from '../lib/prisma'
-import { requireAuth } from '../middleware/auth'
+import { requireAuth, requireActive } from '../middleware/auth'
 
 export const userRoutes = new Hono()
 
@@ -50,7 +50,7 @@ userRoutes.patch(
   }
 )
 
-userRoutes.post('/me/onboard', requireAuth, async (c) => {
+userRoutes.post('/me/onboard', requireAuth, requireActive, async (c) => {
   const user = await prisma.user.findUnique({
     where: { id: c.get('userId') }, select: { onboardedAt: true },
   })
