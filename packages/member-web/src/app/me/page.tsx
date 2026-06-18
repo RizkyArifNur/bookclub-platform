@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMe, useMeStories, useMyBooks, useAddBook, useDeleteBook, useUpdateProfile, useUserShelf, userKeys } from '../../lib/queries/users'
 import { useAuth } from '../../lib/auth'
+import { useOnboarding } from '../../components/onboarding/OnboardingProvider'
 import { Avatar }  from '../../components/ui/Avatar'
 import { Rule }    from '../../components/ui/Rule'
 import { TabBar }  from '../../components/ui/TabBar'
@@ -29,6 +30,7 @@ export default function MePage() {
   const updateProfile = useUpdateProfile()
   const addBook       = useAddBook()
   const deleteBook    = useDeleteBook()
+  const { openOnboarding } = useOnboarding()
 
   const [editingLocation, setEditingLocation] = useState(false)
   const [kecamatan, setKecamatan] = useState('')
@@ -92,6 +94,9 @@ export default function MePage() {
         <Link href="/write" style={{ flex: 1, padding: '10px', background: 'var(--brick)', color: 'var(--paper-3)', textDecoration: 'none', textAlign: 'center', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
           Tulis Baru
         </Link>
+        <button onClick={openOnboarding} style={{ padding: '10px 16px', background: 'transparent', border: '0.5px solid var(--ink-mute)', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink-mute)' }}>
+          Tur Aplikasi
+        </button>
         <button onClick={() => { logout(); router.push('/login') }} style={{ padding: '10px 16px', background: 'transparent', border: '0.5px solid var(--ink-mute)', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink-mute)' }}>
           Keluar
         </button>
