@@ -7,31 +7,35 @@ import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
 import CharacterCount from '@tiptap/extension-character-count'
 import Placeholder from '@tiptap/extension-placeholder'
-import { useEffect } from 'react'
+import imageCompression from 'browser-image-compression'
+import { useEffect, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
 import { CustomParagraph } from './CustomParagraph'
+import { validateImageFile } from './imageUtils'
 
 interface RichEditorProps {
   onReady?: (editor: Editor) => void
   onUpdate?: (editor: Editor) => void
 }
 
-function TBtn({ label, title, active, onClick }: {
-  label: string; title?: string; active: boolean; onClick: () => void
+function TBtn({ label, title, active, disabled, onClick }: {
+  label: string; title?: string; active: boolean; disabled?: boolean; onClick: () => void
 }) {
   return (
     <button
       type="button"
       title={title}
-      onPointerDown={(e) => { e.preventDefault(); onClick() }}
+      disabled={disabled}
+      onPointerDown={(e) => { e.preventDefault(); if (!disabled) onClick() }}
       style={{
         padding: '9px 13px', border: 'none', borderRadius: 3,
-        cursor: 'pointer',
+        cursor: disabled ? 'default' : 'pointer',
         background: active ? 'var(--ink)' : 'transparent',
         color: active ? 'var(--paper-3)' : 'var(--ink)',
         fontFamily: 'var(--font-meta)', fontSize: 13, letterSpacing: '0.04em', lineHeight: 1,
         minWidth: 40, touchAction: 'manipulation',
+        opacity: disabled ? 0.4 : 1,
       }}
     >
       {label}
@@ -39,7 +43,6 @@ function TBtn({ label, title, active, onClick }: {
   )
 }
 
-/* alignSelf stretch + vertical margin = visible separator that auto-fits row height */
 const Sep = () => (
   <div style={{
     width: 1,
@@ -77,11 +80,19 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     onUpdate: ({ editor }) => onUpdate?.(editor),
   })
 
+  const [isUploading, setIsUploading]   = useState(false)
+  const [uploadErrors, setUploadErrors] = useState<string[]>([])
+
   useEffect(() => {
     if (editor) onReady?.(editor)
   }, [editor])
 
   if (!editor) return null
+
+  function showErrors(errors: string[]) {
+    setUploadErrors(errors)
+    setTimeout(() => setUploadErrors([]), 4000)
+  }
 
   function handleLink() {
     const prev = editor!.getAttributes('link').href ?? ''
@@ -95,20 +106,53 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/*'
+    input.multiple = true
     input.onchange = async () => {
-      const file = input.files?.[0]
-      if (!file) return
-      try {
-        const { uploadUrl, publicUrl } = await apiClient<{ uploadUrl: string; publicUrl: string }>(
-          '/media/upload-url',
-          { method: 'POST', body: JSON.stringify({ filename: file.name, contentType: file.type }) },
-        )
-        const uploadRes = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
-        if (!uploadRes.ok) throw new Error('Upload gagal')
-        editor!.chain().focus().setImage({ src: publicUrl }).run()
-      } catch {
-        alert('Gagal mengunggah gambar. Silakan coba lagi.')
+      const files = Array.from(input.files ?? [])
+      if (files.length === 0) return
+
+      const errors: string[] = []
+      const validFiles: File[] = []
+      for (const file of files) {
+        const result = validateImageFile(file)
+        if (!result.valid) errors.push(result.error)
+        else validFiles.push(file)
       }
+
+      if (validFiles.length === 0) {
+        showErrors(errors)
+        return
+      }
+
+      setIsUploading(true)
+
+      await Promise.all(validFiles.map(async (file) => {
+        try {
+          const compressed = await imageCompression(file, {
+            maxSizeMB: 2,
+            maxWidthOrHeight: 2048,
+            useWebWorker: true,
+            fileType: 'image/webp',
+            initialQuality: 0.85,
+          })
+          const { uploadUrl, publicUrl } = await apiClient<{ uploadUrl: string; publicUrl: string; key: string }>(
+            '/media/upload-url',
+            { method: 'POST', body: JSON.stringify({ folder: 'story-images', contentType: 'image/webp' }) },
+          )
+          const res = await fetch(uploadUrl, {
+            method: 'PUT',
+            body: compressed,
+            headers: { 'Content-Type': 'image/webp' },
+          })
+          if (!res.ok) throw new Error('upload failed')
+          editor!.chain().focus().setImage({ src: publicUrl }).run()
+        } catch {
+          errors.push(`${file.name} gagal diunggah`)
+        }
+      }))
+
+      setIsUploading(false)
+      if (errors.length > 0) showErrors(errors)
     }
     input.click()
   }
@@ -123,7 +167,6 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* Unified sticky toolbar — single element so both rows stick together */}
       <div style={{
         position: 'sticky', top: 0, zIndex: 10,
         background: 'var(--paper-2)',
@@ -159,8 +202,13 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
             onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
           <Sep />
-          <TBtn label="🖼" title="Sisipkan gambar" active={false}
-            onClick={handleImage} />
+          <TBtn
+            label={isUploading ? '⏳' : '🖼'}
+            title="Sisipkan gambar"
+            active={false}
+            disabled={isUploading}
+            onClick={handleImage}
+          />
         </div>
         {/* Inline-format row */}
         <div style={{ ...row, borderTop: '0.5px solid var(--border)' }}>
@@ -179,12 +227,20 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           <TBtn label="Tab" title="Sisipkan inden" active={false}
             onClick={() => editor.chain().focus().insertContent('\t').run()} />
         </div>
+        {/* Error strip — only shown when upload errors exist */}
+        {uploadErrors.length > 0 && (
+          <div style={{ ...row, borderTop: '0.5px solid var(--border)', flexWrap: 'wrap', gap: 8 }}>
+            {uploadErrors.map((e, i) => (
+              <span key={i} className="smallcaps" style={{ fontSize: 9, color: 'var(--brick)', letterSpacing: '0.06em' }}>
+                {e}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Editor content */}
       <EditorContent editor={editor} style={{ paddingTop: 14 }} />
 
-      {/* Status bar */}
       <div style={{
         marginTop: 12, paddingTop: 10, borderTop: '0.5px solid var(--border)',
         fontFamily: 'var(--font-meta)', fontSize: 9, letterSpacing: '0.06em',
