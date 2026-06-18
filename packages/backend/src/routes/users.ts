@@ -12,6 +12,7 @@ userRoutes.get('/me', requireAuth, async (c) => {
     select: {
       id: true, name: true, email: true, avatarUrl: true, bio: true,
       kecamatan: true, role: true, status: true, createdAt: true,
+      onboardedAt: true,
       _count: { select: { stories: true, bookReads: true } },
     },
   })
@@ -48,6 +49,20 @@ userRoutes.patch(
     return c.json(user)
   }
 )
+
+userRoutes.post('/me/onboard', requireAuth, async (c) => {
+  const user = await prisma.user.findUnique({
+    where: { id: c.get('userId') }, select: { onboardedAt: true },
+  })
+  if (!user) return c.notFound()
+  if (!user.onboardedAt) {
+    await prisma.user.update({
+      where: { id: c.get('userId') },
+      data:  { onboardedAt: new Date() },
+    })
+  }
+  return c.json({ ok: true })
+})
 
 userRoutes.get('/:id', async (c) => {
   const user = await prisma.user.findUnique({
