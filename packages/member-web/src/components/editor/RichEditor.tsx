@@ -8,7 +8,7 @@ import Image from '@tiptap/extension-image'
 import CharacterCount from '@tiptap/extension-character-count'
 import Placeholder from '@tiptap/extension-placeholder'
 import imageCompression from 'browser-image-compression'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
 import { CustomParagraph } from './CustomParagraph'
@@ -82,16 +82,21 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
 
   const [isUploading, setIsUploading]   = useState(false)
   const [uploadErrors, setUploadErrors] = useState<string[]>([])
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const onReadyRef = useRef(onReady)
+  useEffect(() => { onReadyRef.current = onReady })
 
   useEffect(() => {
-    if (editor) onReady?.(editor)
+    if (editor) onReadyRef.current?.(editor)
   }, [editor])
 
   if (!editor) return null
 
   function showErrors(errors: string[]) {
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current)
     setUploadErrors(errors)
-    setTimeout(() => setUploadErrors([]), 4000)
+    errorTimerRef.current = setTimeout(() => setUploadErrors([]), 4000)
   }
 
   function handleLink() {
@@ -107,7 +112,9 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
     input.type = 'file'
     input.accept = 'image/*'
     input.multiple = true
+    document.body.appendChild(input)
     input.onchange = async () => {
+      document.body.removeChild(input)
       const files = Array.from(input.files ?? [])
       if (files.length === 0) return
 
@@ -144,8 +151,10 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
             body: compressed,
             headers: { 'Content-Type': 'image/webp' },
           })
-          if (!res.ok) throw new Error('upload failed')
-          editor!.chain().focus().setImage({ src: publicUrl }).run()
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          if (!editor!.isDestroyed) {
+            editor!.chain().focus().setImage({ src: publicUrl }).run()
+          }
         } catch {
           errors.push(`${file.name} gagal diunggah`)
         }
