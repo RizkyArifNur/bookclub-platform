@@ -1,6 +1,12 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 const TOKEN_KEY = 'pustaka_token'
 
+// Dev-only artificial latency so loading skeletons are actually visible
+// against a fast local backend. Set NEXT_PUBLIC_MOCK_DELAY_MS in .env.local.
+const MOCK_DELAY_MS = process.env.NODE_ENV === 'development'
+  ? Number(process.env.NEXT_PUBLIC_MOCK_DELAY_MS ?? 0)
+  : 0
+
 type ApiOptions = RequestInit & { skipAuth?: boolean }
 
 export async function apiClient<T = unknown>(
@@ -18,6 +24,8 @@ export async function apiClient<T = unknown>(
     const token = localStorage.getItem(TOKEN_KEY)
     if (token) headers['Authorization'] = `Bearer ${token}`
   }
+
+  if (MOCK_DELAY_MS > 0) await new Promise(r => setTimeout(r, MOCK_DELAY_MS))
 
   const res = await fetch(`${API_BASE}/api/v1${path}`, {
     ...fetchOptions,

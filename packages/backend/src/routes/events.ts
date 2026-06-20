@@ -6,13 +6,28 @@ import { requireAuth, requireActive, requireAdmin, optionalAuth } from '../middl
 
 export const eventRoutes = new Hono()
 
-eventRoutes.get('/', async (c) => {
+eventRoutes.get('/', optionalAuth, async (c) => {
+  const { status = 'upcoming' } = c.req.query()
+  const isPast = status === 'past'
+
+  const now = new Date()
   const events = await prisma.event.findMany({
-    where:   { status: 'UPCOMING' },
+    where: isPast
+      ? { OR: [{ status: { in: ['PAST', 'CANCELLED'] } }, { startTime: { lt: now } }] }
+      : { status: 'UPCOMING', startTime: { gte: now } },
     include: { _count: { select: { rsvps: true } } },
-    orderBy: { startTime: 'asc' },
+    orderBy: { startTime: isPast ? 'desc' : 'asc' },
   })
-  return c.json(events)
+
+  const userId = c.get('userId') as string | undefined
+  if (!userId || events.length === 0) return c.json(events.map(e => ({ ...e, myRsvp: null })))
+
+  const rsvps = await prisma.eventRsvp.findMany({
+    where:  { eventId: { in: events.map(e => e.id) }, userId },
+    select: { eventId: true, bookToBring: true, departureKecamatan: true, createdAt: true },
+  })
+  const rsvpMap = Object.fromEntries(rsvps.map(r => [r.eventId, r]))
+  return c.json(events.map(e => ({ ...e, myRsvp: rsvpMap[e.id] ?? null })))
 })
 
 eventRoutes.get('/:id', optionalAuth, async (c) => {

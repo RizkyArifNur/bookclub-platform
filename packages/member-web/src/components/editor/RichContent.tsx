@@ -3,15 +3,15 @@ import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Link from '@tiptap/extension-link'
-import Image from '@tiptap/extension-image'
 import { CustomParagraph } from './CustomParagraph'
+import { ResizableImage } from './ResizableImage'
 
 const extensions = [
   StarterKit.configure({ paragraph: false }),
   Underline,
   TextAlign.configure({ types: ['heading', 'paragraph'] }),
   Link.configure({ openOnClick: true }),
-  Image,
+  ResizableImage,
   CustomParagraph,
 ]
 

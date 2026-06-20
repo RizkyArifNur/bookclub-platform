@@ -199,10 +199,10 @@ export default function LoginPage() {
       <div style={{ padding: '20px 24px 0' }}>
         <Rule style={{ marginBottom: 6 }} />
         <div className="masthead" style={{ fontSize: 52, lineHeight: 1, textAlign: 'center', letterSpacing: '0.01em' }}>
-          Pustaka
+          Bookclub Jepara
         </div>
         <div className="smallcaps" style={{ textAlign: 'center', marginTop: 6 }}>
-          Bookdate &nbsp;·&nbsp; Jepara
+          Sastra &amp; Komunitas
         </div>
         <Rule style={{ marginTop: 8 }} />
         <Rule thin style={{ marginTop: 2 }} />
@@ -214,7 +214,7 @@ export default function LoginPage() {
             Membaca adalah cara terhalus untuk pulang ke rumah seseorang yang belum pernah kau kunjungi.
           </p>
           <div className="smallcaps" style={{ marginTop: 16, color: 'var(--brick)' }}>
-            — Anggota Pustaka, Tahunan
+            — Anggota Bookclub Jepara, Tahunan
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', margin: '36px 0 24px' }}>

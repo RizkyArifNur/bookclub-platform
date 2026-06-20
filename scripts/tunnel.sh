@@ -21,6 +21,7 @@ echo ""
 echo "  Member web  →  https://pustaka-dev.capsbreaker.com"
 echo "  Admin web   →  https://pustaka-admin.capsbreaker.com"
 echo "  Backend API →  $BACKEND_URL"
+echo "  Media (S3)  →  https://pustaka-media.capsbreaker.com"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 exec cloudflared tunnel --no-autoupdate run

@@ -288,7 +288,7 @@ const stories = [
   },
 
   {
-    title: 'Tentang Membaca Bersama: Refleksi Setahun Bookdate',
+    title: 'Tentang Membaca Bersama: Refleksi Setahun Bookclub Jepara',
     type: 'ESAI' as const,
     visibility: 'INTERNAL' as const,
     content: doc(
@@ -328,6 +328,7 @@ const stories = [
 
 async function main() {
   console.log('Cleaning up old seed data...')
+  await prisma.event.deleteMany({ where: { createdBy: { email: { endsWith: '@seed.local' } } } })
   await prisma.story.deleteMany({ where: { author: { email: { endsWith: '@seed.local' } } } })
 
   console.log('Seeding users...')
@@ -544,11 +545,132 @@ async function main() {
     }
   }
 
+  console.log('Seeding events...')
+  const now = new Date()
+  const daysFromNow = (d: number) => new Date(now.getTime() + d * 24 * 60 * 60 * 1000)
+  const daysAgo = (d: number) => new Date(now.getTime() - d * 24 * 60 * 60 * 1000)
+
+  const eventData = [
+    {
+      createdBy: sari,
+      title: 'Diskusi Buku: Laut Bercerita',
+      description: 'Mari bergabung dalam diskusi hangat novel "Laut Bercerita" karya Leila S. Chudori. Kita akan membahas tema kehilangan, ingatan, dan perjuangan dalam latar 1998. Bawa buku kalian dan siapkan diri untuk diskusi yang mendalam.\n\nSnack dan minuman disediakan. Mohon konfirmasi kehadiran paling lambat H-2.',
+      location: 'Kedai Buku Tua, Jl. Pemuda No. 12, Jepara',
+      startTime: daysFromNow(14),
+      maxRsvp: 20,
+      status: 'UPCOMING' as const,
+      rsvps: [
+        { user: rara,  bookToBring: 'Laut Bercerita',          departureKecamatan: 'Jepara' },
+        { user: dimas, bookToBring: 'Laut Bercerita',          departureKecamatan: 'Tahunan' },
+        { user: farid, bookToBring: 'Laut Bercerita',          departureKecamatan: 'Mlonggo' },
+        { user: dewi,  bookToBring: 'Laut Bercerita (e-book)', departureKecamatan: 'Karimunjawa' },
+      ],
+    },
+    {
+      createdBy: farid,
+      title: 'Kopdar Perdana Bookclub Jepara 2026',
+      description: 'Pertemuan perdana Bookclub Jepara tahun ini! Kita akan saling berkenalan, berbagi rekomendasi bacaan favorit, dan merencanakan program baca bersama untuk setahun ke depan.\n\nTidak perlu membawa buku khusus—cukup semangat dan cerita tentang buku terakhir yang kamu baca.',
+      location: 'Taman Sari Jepara, Alun-alun Jepara',
+      startTime: daysFromNow(30),
+      maxRsvp: 30,
+      status: 'UPCOMING' as const,
+      rsvps: [
+        { user: rara,  bookToBring: null, departureKecamatan: 'Jepara' },
+        { user: sari,  bookToBring: null, departureKecamatan: 'Pecangaan' },
+      ],
+    },
+    {
+      createdBy: rara,
+      title: 'Sesi Menulis Bersama: Cerita Pendek',
+      description: 'Sesi menulis cerita pendek bersama dengan tema bebas. Kita akan menulis selama 45 menit, lalu saling berbagi dan memberi masukan satu sama lain.\n\nBawa laptop atau buku catatan. Ini bukan kompetisi—ini tentang berproses bersama.',
+      location: 'Perpustakaan Daerah Jepara, Lt. 2',
+      startTime: daysFromNow(7),
+      maxRsvp: 15,
+      status: 'UPCOMING' as const,
+      rsvps: [
+        { user: dimas, bookToBring: null,              departureKecamatan: 'Tahunan' },
+        { user: sari,  bookToBring: null,              departureKecamatan: 'Pecangaan' },
+        { user: farid, bookToBring: 'Draft cerpen saya', departureKecamatan: 'Mlonggo' },
+      ],
+    },
+    {
+      createdBy: dimas,
+      title: 'Diskusi Buku: Bumi Manusia',
+      description: 'Diskusi klasik sastra Indonesia: "Bumi Manusia" karya Pramoedya Ananta Toer. Edisi khusus untuk anggota yang sudah lama ingin mendiskusikan tetralogi Buru.\n\nSesi ini akan difasilitasi oleh Dimas Saputra. Disarankan sudah membaca minimal separuh buku sebelum hadir.',
+      location: 'Rumah Budaya Jepara, Jl. Kartini No. 5',
+      startTime: daysAgo(10),
+      maxRsvp: 25,
+      status: 'PAST' as const,
+      rsvps: [
+        { user: rara,  bookToBring: 'Bumi Manusia',  departureKecamatan: 'Jepara' },
+        { user: sari,  bookToBring: 'Bumi Manusia',  departureKecamatan: 'Pecangaan' },
+        { user: farid, bookToBring: 'Anak Semua Bangsa', departureKecamatan: 'Mlonggo' },
+        { user: dewi,  bookToBring: 'Bumi Manusia',  departureKecamatan: 'Karimunjawa' },
+      ],
+    },
+    {
+      createdBy: sari,
+      title: 'Nonton Bareng Film Adaptasi: Laskar Pelangi',
+      description: 'Nonton bareng film "Laskar Pelangi" sebelum diskusi buku di pertemuan berikutnya. Bagi yang sudah baca bukunya, ini kesempatan untuk melihat interpretasi visual ceritanya.\n\nBawa cemilan favorit kalian!',
+      location: 'Aula SMK Negeri 1 Jepara',
+      startTime: daysAgo(45),
+      maxRsvp: null,
+      status: 'PAST' as const,
+      rsvps: [
+        { user: rara,  bookToBring: null, departureKecamatan: 'Jepara' },
+        { user: dimas, bookToBring: null, departureKecamatan: 'Tahunan' },
+        { user: farid, bookToBring: null, departureKecamatan: 'Mlonggo' },
+      ],
+    },
+    {
+      createdBy: farid,
+      title: 'Workshop: Menulis Resensi Buku',
+      description: 'Workshop praktis cara menulis resensi buku yang baik dan menarik. Kita akan belajar struktur resensi, cara menyampaikan pendapat tanpa spoiler, dan bagaimana membantu pembaca lain memilih buku.\n\nSetiap peserta diminta membawa satu buku yang ingin diresensi.',
+      location: 'Kafe Literasi, Jl. Diponegoro No. 8, Jepara',
+      startTime: daysFromNow(21),
+      maxRsvp: 12,
+      status: 'UPCOMING' as const,
+      rsvps: [
+        { user: rara, bookToBring: 'Cantik Itu Luka', departureKecamatan: 'Jepara' },
+      ],
+    },
+  ]
+
+  let totalEvents = 0
+  let totalRsvps = 0
+  for (const e of eventData) {
+    const event = await prisma.event.create({
+      data: {
+        createdById: e.createdBy.id,
+        title:       e.title,
+        description: e.description,
+        location:    e.location,
+        startTime:   e.startTime,
+        maxRsvp:     e.maxRsvp ?? undefined,
+        status:      e.status,
+      },
+    })
+    totalEvents++
+    for (const r of e.rsvps) {
+      await prisma.eventRsvp.create({
+        data: {
+          eventId:            event.id,
+          userId:             r.user.id,
+          bookToBring:        r.bookToBring ?? undefined,
+          departureKecamatan: r.departureKecamatan ?? undefined,
+        },
+      })
+      totalRsvps++
+    }
+    console.log(`  ✓ "${event.title}" (${event.status}, ${e.rsvps.length} rsvp)`)
+  }
+
   console.log(`\nSeed complete!`)
   console.log(`  ${users.length} users`)
   console.log(`  ${createdStories.length} stories`)
   console.log(`  ${commentData.length} comments + ${replies.length} replies`)
   console.log(`  ${totalHighlights} highlights + ${totalHighlightComments} highlight comments`)
+  console.log(`  ${totalEvents} events + ${totalRsvps} rsvps`)
 }
 
 main()

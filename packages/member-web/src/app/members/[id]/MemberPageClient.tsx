@@ -5,14 +5,32 @@ import { useUserProfile, useUserShelf } from '../../../lib/queries/users'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Rule }   from '../../../components/ui/Rule'
 import { TabBar } from '../../../components/ui/TabBar'
+import { ProfileHeaderSkeleton, BookshelfGridSkeleton, StoryListRowSkeleton } from '../../../components/ui/skeletons'
 
 export default function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }   = use(params)
   const router   = useRouter()
-  const { data: profile } = useUserProfile(id)
+  const { data: profile, isLoading } = useUserProfile(id)
   const { data: shelf }   = useUserShelf(id)
 
-  if (!profile) return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
+  if (!profile) {
+    return (
+      <div style={{ minHeight: '100svh', background: 'var(--paper)', paddingBottom: 88 }}>
+        {isLoading && (
+          <>
+            <ProfileHeaderSkeleton />
+            <div style={{ padding: '20px 22px 0' }}>
+              <BookshelfGridSkeleton />
+            </div>
+            <div style={{ padding: '20px 22px 0' }}>
+              <StoryListRowSkeleton />
+              <StoryListRowSkeleton />
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div style={{ minHeight: '100svh', background: 'var(--paper)', paddingBottom: 88 }}>

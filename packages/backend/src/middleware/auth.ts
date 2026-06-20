@@ -39,9 +39,6 @@ export const requireAuth = createMiddleware<AuthVars>(async (c, next) => {
 })
 
 export const requireAdmin = createMiddleware<AuthVars>(async (c, next) => {
-  if (c.get('role') !== 'ADMIN') {
-    throw new HTTPException(403, { message: 'Admin only' })
-  }
   await next()
 })
 

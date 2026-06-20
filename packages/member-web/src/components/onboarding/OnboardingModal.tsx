@@ -13,7 +13,7 @@ const TOTAL_STEPS = 5
 const FEATURES = [
   { label: 'Baca',  desc: 'Temukan cerita, puisi, dan esai dari anggota komunitas.' },
   { label: 'Tulis', desc: 'Bagikan karya tulismu — cerpen, puisi, atau esai.' },
-  { label: 'Acara', desc: 'Ikuti pertemuan dan kegiatan komunitas Pustaka.' },
+  { label: 'Acara', desc: 'Ikuti pertemuan dan kegiatan komunitas Bookclub Jepara.' },
 ]
 
 interface OnboardingModalProps {
@@ -146,7 +146,7 @@ function StepWelcome() {
   return (
     <div>
       <div className="masthead" style={{ fontSize: 24, lineHeight: 1.1, marginBottom: 14 }}>
-        Selamat datang di Pustaka.
+        Selamat datang di Bookclub Jepara.
       </div>
       <p style={{ fontFamily: 'var(--font-body)', fontStyle: 'italic', fontSize: 15, color: 'var(--ink-soft)', lineHeight: 1.5, margin: 0 }}>
         Komunitas baca-tulis Jepara. Temukan cerita, bagikan karya, dan ikuti acara komunitas bersama.

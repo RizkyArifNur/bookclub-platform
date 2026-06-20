@@ -1,21 +1,29 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '../api'
 
+export type EventRsvp = { bookToBring?: string | null; departureKecamatan?: string | null; createdAt: string }
+
 export type Event = {
-  id: string; title: string; description: string; location: string
+  id: string; title: string; description: string; location: string | null
   posterUrl?: string; startTime: string; maxRsvp?: number; status: string
   createdBy: { id: string; name: string }
   _count: { rsvps: number }
-  myRsvp: { bookToBring?: string | null; departureKecamatan?: string | null; createdAt: string } | null
+  myRsvp: EventRsvp | null
 }
 
 export const eventKeys = {
-  all:    () => ['events'] as const,
-  detail: (id: string) => ['events', id] as const,
+  all:      () => ['events'] as const,
+  upcoming: () => ['events', 'upcoming'] as const,
+  past:     () => ['events', 'past'] as const,
+  detail:   (id: string) => ['events', id] as const,
 }
 
 export function useEvents() {
-  return useQuery({ queryKey: eventKeys.all(), queryFn: () => apiClient<Event[]>('/events') })
+  return useQuery({ queryKey: eventKeys.upcoming(), queryFn: () => apiClient<Event[]>('/events?status=upcoming') })
+}
+
+export function usePastEvents() {
+  return useQuery({ queryKey: eventKeys.past(), queryFn: () => apiClient<Event[]>('/events?status=past') })
 }
 
 export function useEvent(id: string) {

@@ -13,6 +13,21 @@ export const s3 = new S3Client({
   forcePathStyle: (process.env.S3_ENDPOINT ?? '').includes('minio'),
 })
 
+// SigV4 presigned URLs sign the Host header, so the URL must be signed
+// against the endpoint browsers will actually hit — rewriting the host
+// after signing invalidates the signature.
+const presignS3 = process.env.S3_PRESIGN_BASE
+  ? new S3Client({
+      region: 'auto',
+      endpoint: process.env.S3_PRESIGN_BASE,
+      credentials: {
+        accessKeyId:     process.env.S3_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+      },
+      forcePathStyle: (process.env.S3_ENDPOINT ?? '').includes('minio'),
+    })
+  : s3
+
 export async function getUploadUrl(
   // Keep in sync with the Zod enum in routes/media.ts
   folder: 'avatars' | 'posters' | 'story-images',
@@ -27,10 +42,7 @@ export async function getUploadUrl(
     ContentType: contentType,
   })
 
-  const rawUrl    = await getSignedUrl(s3, command, { expiresIn: 300 })
-  const uploadUrl = process.env.S3_PRESIGN_BASE
-    ? rawUrl.replace(process.env.S3_ENDPOINT!, process.env.S3_PRESIGN_BASE)
-    : rawUrl
+  const uploadUrl = await getSignedUrl(presignS3, command, { expiresIn: 300 })
   const publicUrl = `${process.env.S3_PUBLIC_URL}/${key}`
 
   return { uploadUrl, publicUrl, key }

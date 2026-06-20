@@ -10,10 +10,10 @@ export function Masthead({ edition, date }: { edition?: string; date?: string })
       </div>
       <Rule />
       <h1 className="masthead" style={{ fontSize: 44, lineHeight: 1, textAlign: 'center', letterSpacing: '0.01em', margin: '6px 0' }}>
-        Pustaka
+        Bookclub Jepara
       </h1>
       <div className="smallcaps" style={{ textAlign: 'center', marginBottom: 4 }}>
-        Bookdate Jepara &nbsp;·&nbsp; Sastra &amp; Komunitas
+        Sastra &amp; Komunitas
       </div>
       <Rule />
       <Rule thin style={{ marginTop: 2 }} />

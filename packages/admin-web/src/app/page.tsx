@@ -6,6 +6,7 @@ import { AdminShell } from '@/components/AdminShell'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Avatar } from '@/components/ui/Avatar'
 import { apiClient } from '@/lib/api'
+import { useIsMobile } from '@/lib/useIsMobile'
 import Link from 'next/link'
 
 interface DashboardStats {
@@ -37,6 +38,7 @@ interface UpcomingEvent {
 
 function Dashboard() {
   const { user } = useAdminAuth()
+  const isMobile = useIsMobile()
 
   const { data: stats } = useQuery<DashboardStats>({
     queryKey: ['admin', 'dashboard', 'stats'],
@@ -82,7 +84,7 @@ function Dashboard() {
     >
       <div style={{ marginBottom: 24 }}>
         <div className="smallcaps" style={{ marginBottom: 4 }}>{today}</div>
-        <h1 className="masthead" style={{ margin: 0, fontSize: 36, lineHeight: 1.05 }}>
+        <h1 className="masthead" style={{ margin: 0, fontSize: isMobile ? 26 : 36, lineHeight: 1.05 }}>
           Selamat {greeting}, {user?.name?.split(' ')[0]}.
         </h1>
         <p style={{
@@ -97,7 +99,7 @@ function Dashboard() {
 
       {/* KPI grid */}
       <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 28,
+        display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: 14, marginBottom: 28,
       }}>
         <KpiCard
           label="Anggota"
@@ -127,7 +129,7 @@ function Dashboard() {
       </div>
 
       {/* Two columns */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 22 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.4fr 1fr', gap: 22 }}>
         {/* Recent activity */}
         <div>
           <div style={{
@@ -207,8 +209,7 @@ function Dashboard() {
                 fontFamily: 'var(--font-meta)', fontSize: 10,
               }}>
                 <span>
-                  {upcomingEvent.rsvpCount}
-                  {upcomingEvent.maxRsvp ? ` dari ${upcomingEvent.maxRsvp}` : ''} RSVP
+                  {upcomingEvent.rsvpCount} peminat
                 </span>
                 <Link href={`/events/${upcomingEvent.id}/edit`}>
                   <span style={{ color: '#e8b04b', cursor: 'pointer' }}>Kelola →</span>

@@ -12,12 +12,13 @@ import { CommentThread }            from '../../../components/story/CommentThrea
 import { HighlightCommentSection }  from '../../../components/story/HighlightCommentSection'
 import { ReportModal } from '../../../components/story/ReportModal'
 import { RichContent } from '../../../components/editor/RichContent'
+import { StoryDetailSkeleton } from '../../../components/ui/skeletons'
 
 export default function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }      = use(params)
   const router      = useRouter()
   const { user }    = useAuth()
-  const { data: story, error }  = useStory(id)
+  const { data: story, error, isLoading: storyLoading }  = useStory(id)
   const { data: highlights = [] } = useStoryHighlights(id)
   const { data: comments  = [] } = useStoryComments(id)
 
@@ -61,7 +62,13 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
     )
   }
 
-  if (!story) return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
+  if (!story) {
+    return (
+      <div style={{ minHeight: '100svh', background: 'var(--paper)' }}>
+        {storyLoading && <StoryDetailSkeleton />}
+      </div>
+    )
+  }
 
   function requireLogin(action: () => void) {
     if (!user) { router.push('/login'); return }
@@ -109,8 +116,18 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         <button onClick={() => router.back()} className="smallcaps" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink)' }}>
           ← Kembali
         </button>
-        <span className="masthead" style={{ fontSize: 14, letterSpacing: '0.04em' }}>Pustaka</span>
-        <div />
+        <span className="masthead" style={{ fontSize: 14, letterSpacing: '0.04em' }}>Bookclub Jepara</span>
+        {user && story.author.id === user.id ? (
+          <button
+            onClick={() => router.push(`/stories/${id}/edit`)}
+            className="smallcaps"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
+          >
+            ✎ Sunting
+          </button>
+        ) : (
+          <div />
+        )}
       </div>
       <Rule thin style={{ margin: '0 18px' }} />
 

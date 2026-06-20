@@ -5,6 +5,7 @@ import { useEvent, useRsvp, useCancelRsvp } from '../../../lib/queries/events'
 import { useAuth }  from '../../../lib/auth'
 import { Rule }     from '../../../components/ui/Rule'
 import { TabBar }   from '../../../components/ui/TabBar'
+import { EventDetailSkeleton } from '../../../components/ui/skeletons'
 
 const KECAMATAN = [
   'Jepara', 'Tahunan', 'Mlonggo', 'Bangsri', 'Kembang',
@@ -16,7 +17,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const { id }       = use(params)
   const router       = useRouter()
   const { user }     = useAuth()
-  const { data: event } = useEvent(id)
+  const { data: event, isLoading } = useEvent(id)
   const rsvp         = useRsvp()
   const cancelRsvp   = useCancelRsvp()
 
@@ -24,13 +25,21 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const [departureKecamatan, setDepartureKecamatan] = useState('')
   const [showRsvpForm, setShowRsvpForm]           = useState(false)
 
-  if (!event) return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
+  if (!event) {
+    return (
+      <div style={{ minHeight: '100svh', background: 'var(--paper)' }}>
+        {isLoading && <EventDetailSkeleton />}
+      </div>
+    )
+  }
 
   async function handleRsvp() {
-    await rsvp.mutateAsync({ id, bookToBring: bookToBring || undefined, departureKecamatan: departureKecamatan || undefined })
+    const book = bookToBring === '__tidak__' ? undefined : bookToBring || undefined
+    await rsvp.mutateAsync({ id, bookToBring: book, departureKecamatan: departureKecamatan || undefined })
     setShowRsvpForm(false)
   }
 
+  const isPast    = event.status === 'PAST' || event.status === 'CANCELLED' || new Date(event.startTime) < new Date()
   const isFull    = !!(event.maxRsvp && event._count.rsvps >= event.maxRsvp)
   const hasRsvped = !!event.myRsvp
 
@@ -53,7 +62,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </div>
         <h1 className="masthead" style={{ fontSize: 26, lineHeight: 1.05, marginBottom: 8 }}>{event.title}</h1>
         <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)', marginBottom: 16 }}>
-          📍 {event.location} &nbsp;·&nbsp; {event._count.rsvps} peserta{event.maxRsvp ? ` / ${event.maxRsvp} kursi` : ''}
+          {event.location ? <>📍 {event.location} &nbsp;·&nbsp; </> : null}{event._count.rsvps} peminat
         </div>
         <Rule thin style={{ marginBottom: 16 }} />
         <p style={{ fontFamily: 'var(--font-body)', fontSize: 15, lineHeight: 1.6, color: 'var(--ink-soft)' }}>
@@ -63,8 +72,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         {/* Already RSVPed */}
         {user && hasRsvped && (
           <div style={{ marginTop: 24 }}>
-            <div style={{ padding: '14px 16px', background: 'var(--paper-2)', border: '0.5px solid var(--border)', marginBottom: 10 }}>
-              <div className="smallcaps" style={{ fontSize: 9, color: 'var(--brick)', marginBottom: 6 }}>✓ Kamu sudah terdaftar</div>
+            <div style={{ padding: '14px 16px', background: 'var(--paper-2)', border: '0.5px solid var(--border)', marginBottom: isPast ? 0 : 10 }}>
+              <div className="smallcaps" style={{ fontSize: 9, color: 'var(--brick)', marginBottom: 6 }}>✓ Minat kamu sudah tercatat</div>
               {event.myRsvp?.bookToBring && (
                 <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>
                   Buku: {event.myRsvp.bookToBring}
@@ -76,38 +85,57 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
               )}
             </div>
-            <button
-              onClick={() => cancelRsvp.mutate(id)}
-              disabled={cancelRsvp.isPending}
-              style={{ width: '100%', padding: '12px', background: 'transparent', border: '0.5px solid var(--ink-mute)', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink-mute)' }}
-            >
-              {cancelRsvp.isPending ? 'Membatalkan...' : 'Batalkan Kehadiran'}
-            </button>
+            {!isPast && (
+              <button
+                onClick={() => cancelRsvp.mutate(id)}
+                disabled={cancelRsvp.isPending}
+                style={{ width: '100%', padding: '12px', background: 'transparent', border: '0.5px solid var(--ink-mute)', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink-mute)' }}
+              >
+                {cancelRsvp.isPending ? 'Membatalkan...' : 'Batalkan Minat'}
+              </button>
+            )}
           </div>
         )}
 
         {/* Not yet RSVPed */}
-        {user && !hasRsvped && !showRsvpForm && (
-          <button
-            onClick={() => setShowRsvpForm(true)}
-            disabled={isFull}
-            style={{ marginTop: 24, width: '100%', padding: '14px', background: isFull ? 'var(--paper-2)' : 'var(--brick)', color: isFull ? 'var(--ink-mute)' : 'var(--paper-3)', border: isFull ? '0.5px solid var(--ink-mute)' : 'none', fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: isFull ? 'default' : 'pointer' }}
-          >
-            {isFull ? 'Acara Penuh' : 'Daftar Hadir'}
-          </button>
+        {user && !hasRsvped && !showRsvpForm && !isPast && (
+          <div style={{ marginTop: 24 }}>
+            <div style={{ marginBottom: 10, padding: '10px 14px', background: 'var(--paper-2)', border: '0.5px solid var(--border)', fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-mute)', fontStyle: 'italic', lineHeight: 1.5 }}>
+              Ini bukan reservasi — kami mengumpulkan minat untuk menentukan lokasi dan topik acara berikutnya.
+            </div>
+            <button
+              onClick={() => setShowRsvpForm(true)}
+              disabled={isFull}
+              style={{ width: '100%', padding: '14px', background: isFull ? 'var(--paper-2)' : 'var(--brick)', color: isFull ? 'var(--ink-mute)' : 'var(--paper-3)', border: isFull ? '0.5px solid var(--ink-mute)' : 'none', fontFamily: 'var(--font-meta)', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: isFull ? 'default' : 'pointer' }}
+            >
+              {isFull ? 'Sudah Cukup Peminat' : 'Saya Tertarik Ikut'}
+            </button>
+          </div>
         )}
 
-        {!hasRsvped && showRsvpForm && (
+        {!hasRsvped && showRsvpForm && !isPast && (
           <div style={{ marginTop: 20, padding: '18px', background: 'var(--paper-2)', border: '0.5px solid var(--border)' }}>
-            <div className="smallcaps" style={{ marginBottom: 14 }}>Detail Kehadiran</div>
+            <div className="smallcaps" style={{ marginBottom: 14 }}>Detail Minatmu</div>
             <div style={{ marginBottom: 14 }}>
-              <div className="smallcaps" style={{ fontSize: 9, marginBottom: 6 }}>Buku yang akan dibawa</div>
-              <input
-                value={bookToBring}
-                onChange={e => setBookToBring(e.target.value)}
-                placeholder="Judul buku (opsional)..."
-                style={{ width: '100%', background: 'var(--paper)', border: '0.5px solid var(--ink-mute)', padding: '8px 10px', fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)', boxSizing: 'border-box' }}
-              />
+              <div className="smallcaps" style={{ fontSize: 9, marginBottom: 8 }}>Buku yang akan dibawa</div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={bookToBring === '__tidak__'}
+                  onChange={e => setBookToBring(e.target.checked ? '__tidak__' : '')}
+                />
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-soft)' }}>
+                  Tidak membawa buku
+                </span>
+              </label>
+              {bookToBring !== '__tidak__' && (
+                <input
+                  value={bookToBring}
+                  onChange={e => setBookToBring(e.target.value)}
+                  placeholder="Judul buku..."
+                  style={{ width: '100%', background: 'var(--paper)', border: '0.5px solid var(--ink-mute)', padding: '8px 10px', fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)', boxSizing: 'border-box' }}
+                />
+              )}
             </div>
             <div style={{ marginBottom: 18 }}>
               <div className="smallcaps" style={{ fontSize: 9, marginBottom: 6 }}>Kecamatan keberangkatan</div>
@@ -125,7 +153,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 Batal
               </button>
               <button onClick={handleRsvp} disabled={rsvp.isPending} style={{ flex: 2, padding: '10px', background: 'var(--brick)', color: 'var(--paper-3)', border: 'none', fontFamily: 'var(--font-meta)', fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}>
-                {rsvp.isPending ? 'Mendaftarkan...' : 'Konfirmasi Hadir'}
+                {rsvp.isPending ? 'Mengirim...' : 'Kirim Minat'}
               </button>
             </div>
           </div>

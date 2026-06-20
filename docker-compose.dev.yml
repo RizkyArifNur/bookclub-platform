@@ -1,7 +1,7 @@
 services:
   postgres:
     ports:
-      - "7432:5432"
+      - "17432:5432"
 
   backend:
     build:
@@ -14,7 +14,7 @@ services:
       NODE_ENV: development
     command: bun run --watch src/index.ts
     ports:
-      - "7001:3001"
+      - "17001:3001"
 
   minio:
     image: minio/minio

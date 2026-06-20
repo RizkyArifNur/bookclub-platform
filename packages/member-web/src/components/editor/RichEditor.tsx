@@ -4,7 +4,6 @@ import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Link from '@tiptap/extension-link'
-import Image from '@tiptap/extension-image'
 import CharacterCount from '@tiptap/extension-character-count'
 import Placeholder from '@tiptap/extension-placeholder'
 import imageCompression from 'browser-image-compression'
@@ -12,22 +11,32 @@ import { useEffect, useRef } from 'react'
 import type { Editor } from '@tiptap/react'
 import { apiClient } from '@/lib/api'
 import { CustomParagraph } from './CustomParagraph'
-import { validateImageFile } from './imageUtils'
+import { ResizableImage } from './ResizableImage'
+import { isHeic, validateImageFile } from './imageUtils'
 
 interface RichEditorProps {
   onReady?: (editor: Editor) => void
   onUpdate?: (editor: Editor) => void
+  initialContent?: Record<string, unknown>
 }
 
-function TBtn({ label, title, active, disabled, onClick }: {
-  label: string; title?: string; active: boolean; disabled?: boolean; onClick: () => void
+function TBtn({ label, title, active, disabled, onClick, useClickEvent }: {
+  label: string; title?: string; active: boolean; disabled?: boolean; onClick: () => void; useClickEvent?: boolean
 }) {
+  // Most toolbar buttons fire on pointerdown + preventDefault so they don't
+  // steal focus from the editor before a formatting command runs. The image
+  // button needs to open a native file picker via input.click(), which
+  // mobile browsers only reliably honor as user-activated from a real
+  // "click" event — pointerdown is inconsistently accepted there.
+  const clickProps = useClickEvent
+    ? { onClick: () => { if (!disabled) onClick() } }
+    : { onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); if (!disabled) onClick() } }
   return (
     <button
       type="button"
       title={title}
       disabled={disabled}
-      onPointerDown={(e) => { e.preventDefault(); if (!disabled) onClick() }}
+      {...clickProps}
       style={{
         padding: '9px 13px', border: 'none', borderRadius: 3,
         cursor: disabled ? 'default' : 'pointer',
@@ -53,7 +62,7 @@ const Sep = () => (
   }} />
 )
 
-export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
+export function RichEditor({ onReady, onUpdate, initialContent }: RichEditorProps) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ paragraph: false }),
@@ -61,10 +70,11 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({ openOnClick: false }),
-      Image,
+      ResizableImage,
       CharacterCount,
       Placeholder.configure({ placeholder: 'Mulai menulis...' }),
     ],
+    content: initialContent,
     editorProps: {
       attributes: {
         style: [
@@ -144,7 +154,18 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           editor!.chain().focus().setImage({ src: previewUrl }).run()
         }
         try {
-          const compressed = await imageCompression(file, {
+          // browser-image-compression decodes through a <canvas>, which can't
+          // read HEIC (the default format for iPhone photos) — convert to
+          // JPEG first so compression gets a format it can actually decode.
+          let sourceFile = file
+          if (isHeic(file)) {
+            const heic2any = (await import('heic2any')).default
+            const result = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 })
+            const blob = Array.isArray(result) ? result[0] : result
+            sourceFile = new File([blob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' })
+          }
+
+          const compressed = await imageCompression(sourceFile, {
             maxSizeMB: 2,
             maxWidthOrHeight: 2048,
             useWebWorker: true,
@@ -163,10 +184,11 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           if (!res.ok) throw new Error(`HTTP ${res.status}`)
           if (!editor!.isDestroyed) replaceImageSrc(previewUrl, publicUrl)
           URL.revokeObjectURL(previewUrl)
-        } catch {
+        } catch (err) {
           if (!editor!.isDestroyed) removeImageSrc(previewUrl)
           URL.revokeObjectURL(previewUrl)
-          alert(`${file.name} gagal diunggah`)
+          const detail = err instanceof Error ? err.message : String(err)
+          alert(`${file.name} gagal diunggah: ${detail}`)
         }
       })
     }
@@ -218,7 +240,7 @@ export function RichEditor({ onReady, onUpdate }: RichEditorProps) {
           <TBtn label="≣" title="Rata kiri-kanan" active={editor.isActive({ textAlign: 'justify' })}
             onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
           <Sep />
-          <TBtn label="🖼" title="Sisipkan gambar" active={false} onClick={handleImage} />
+          <TBtn label="🖼" title="Sisipkan gambar" active={false} onClick={handleImage} useClickEvent />
         </div>
         {/* Inline-format row */}
         <div style={{ ...row, borderTop: '0.5px solid var(--border)' }}>

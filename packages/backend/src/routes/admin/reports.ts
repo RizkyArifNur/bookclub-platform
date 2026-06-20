@@ -12,7 +12,7 @@ adminReportRoutes.get('/', async (c) => {
     include: { reporter: { select: { id: true, name: true } } },
     orderBy: { createdAt: 'desc' },
   })
-  return c.json(reports)
+  return c.json({ reports, total: reports.length })
 })
 
 adminReportRoutes.patch(

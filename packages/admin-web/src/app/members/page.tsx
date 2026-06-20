@@ -5,6 +5,7 @@ import { AdminShell } from '@/components/AdminShell'
 import { Avatar } from '@/components/ui/Avatar'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useAdminUsers } from '@/lib/queries/users'
+import { useIsMobile } from '@/lib/useIsMobile'
 import Link from 'next/link'
 
 const STATUS_FILTERS = [
@@ -18,6 +19,7 @@ function MembersList() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const { data, isLoading } = useAdminUsers({ status, page })
+  const isMobile = useIsMobile()
 
   return (
     <AdminShell breadcrumb="Pengelolaan · Anggota">
@@ -43,32 +45,55 @@ function MembersList() {
         ))}
       </div>
 
-      {/* Table */}
+      {/* Table / Cards */}
       <div style={{ background: 'var(--paper-2)', border: '0.5px solid var(--ink)' }}>
-        {/* Header */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '2.2fr 1.2fr 1fr 1fr 1fr 1.2fr 0.6fr',
-          padding: '10px 16px', gap: 10,
-          borderBottom: '0.5px solid var(--ink)',
-          background: 'var(--paper)',
-        }}>
-          {['Nama', 'Asal', 'Bergabung', 'Cerita', 'Rak', 'Status', ''].map((h, i) => (
-            <div key={i} className="smallcaps" style={{ fontSize: 9 }}>{h}</div>
-          ))}
-        </div>
+        {/* Desktop header */}
+        {!isMobile && (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '2.2fr 1.2fr 1fr 1fr 1fr 1.2fr 0.6fr',
+            padding: '10px 16px', gap: 10,
+            borderBottom: '0.5px solid var(--ink)',
+            background: 'var(--paper)',
+          }}>
+            {['Nama', 'Asal', 'Bergabung', 'Cerita', 'Rak', 'Status', ''].map((h, i) => (
+              <div key={i} className="smallcaps" style={{ fontSize: 9 }}>{h}</div>
+            ))}
+          </div>
+        )}
 
         {isLoading && (
-          <div style={{
-            padding: 32, textAlign: 'center',
-            fontFamily: 'var(--font-body)', fontStyle: 'italic',
-            color: 'var(--ink-mute)',
-          }}>
+          <div style={{ padding: 32, textAlign: 'center', fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--ink-mute)' }}>
             Memuat…
           </div>
         )}
 
-        {(data?.users ?? []).map((u, i) => (
+        {(data?.users ?? []).map((u, i) => isMobile ? (
+          // Mobile card
+          <Link key={u.id} href={`/members/${u.id}`} style={{ textDecoration: 'none' }}>
+            <div style={{
+              padding: '12px 16px', display: 'flex', gap: 12, alignItems: 'center',
+              borderBottom: i === (data?.users.length ?? 0) - 1 ? 'none' : '0.5px solid var(--border)',
+              background: u.status === 'BANNED' ? 'rgba(139,58,42,0.03)' : 'transparent',
+            }}>
+              <Avatar name={u.name} size={36} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--ink)',
+                  textDecoration: u.status === 'BANNED' ? 'line-through' : 'none',
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                }}>
+                  {u.name}
+                </div>
+                <div style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)', marginTop: 2 }}>
+                  {u.kecamatan ?? '—'} · {u._count.stories} cerita
+                </div>
+              </div>
+              <StatusBadge status={u.status} />
+            </div>
+          </Link>
+        ) : (
+          // Desktop row
           <div key={u.id} style={{
             display: 'grid',
             gridTemplateColumns: '2.2fr 1.2fr 1fr 1fr 1fr 1.2fr 0.6fr',
@@ -91,25 +116,14 @@ function MembersList() {
                 </div>
               </div>
             </div>
-            <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-soft)' }}>
-              {u.kecamatan ?? '—'}
-            </div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-soft)' }}>{u.kecamatan ?? '—'}</div>
             <div style={{ fontFamily: 'var(--font-meta)', fontSize: 11, color: 'var(--ink-mute)' }}>
               {new Date(u.createdAt).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}
             </div>
-            <div style={{ fontFamily: 'var(--font-meta)', fontSize: 11, color: 'var(--ink-soft)' }}>
-              {u._count.stories}
-            </div>
-            <div style={{ fontFamily: 'var(--font-meta)', fontSize: 11, color: 'var(--ink-soft)' }}>
-              {u._count.bookReads}
-            </div>
+            <div style={{ fontFamily: 'var(--font-meta)', fontSize: 11, color: 'var(--ink-soft)' }}>{u._count.stories}</div>
+            <div style={{ fontFamily: 'var(--font-meta)', fontSize: 11, color: 'var(--ink-soft)' }}>{u._count.bookReads}</div>
             <StatusBadge status={u.status} />
-            <Link href={`/members/${u.id}`} style={{
-              textAlign: 'right', color: 'var(--ink-mute)',
-              textDecoration: 'none', fontFamily: 'var(--font-meta)',
-            }}>
-              ···
-            </Link>
+            <Link href={`/members/${u.id}`} style={{ textAlign: 'right', color: 'var(--ink-mute)', textDecoration: 'none', fontFamily: 'var(--font-meta)' }}>···</Link>
           </div>
         ))}
       </div>

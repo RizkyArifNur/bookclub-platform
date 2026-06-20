@@ -100,3 +100,9 @@ body {
 .rich-content li { margin-bottom: 6px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 .rich-content a { color: var(--brick); text-decoration: underline; }
 .rich-content img { max-width: 100%; height: auto; margin: 16px 0; }
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+.skeleton-pulse { animation: skeleton-pulse 1.4s ease-in-out infinite; }

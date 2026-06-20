@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { AdminGuard } from '@/components/guards/AdminGuard'
 import { AdminShell } from '@/components/AdminShell'
 import { useCreateEvent } from '@/lib/queries/events'
+import { useIsMobile } from '@/lib/useIsMobile'
 import { apiClient } from '@/lib/api'
 
 function fieldStyle(extra?: object) {
@@ -26,6 +27,7 @@ function labelStyle() {
 function NewEventForm() {
   const router = useRouter()
   const createEvent = useCreateEvent()
+  const isMobile = useIsMobile()
   const [form, setForm] = useState({
     title: '', description: '', location: '',
     startTime: '', maxRsvp: '', posterUrl: '',
@@ -61,7 +63,7 @@ function NewEventForm() {
       await createEvent.mutateAsync({
         title: form.title,
         description: form.description,
-        location: form.location,
+        ...(form.location ? { location: form.location } : {}),
         startTime: new Date(form.startTime).toISOString(),
         ...(form.maxRsvp ? { maxRsvp: parseInt(form.maxRsvp) } : {}),
         ...(form.posterUrl ? { posterUrl: form.posterUrl } : {}),
@@ -92,10 +94,10 @@ function NewEventForm() {
             <textarea required rows={4} value={form.description} onChange={e => set('description', e.target.value)} style={fieldStyle({ resize: 'vertical' })} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginBottom: 20 }}>
             <div>
               <label style={labelStyle()}>Lokasi</label>
-              <input required value={form.location} onChange={e => set('location', e.target.value)} style={fieldStyle()} />
+              <input value={form.location} onChange={e => set('location', e.target.value)} placeholder="Belum ditentukan..." style={fieldStyle()} />
             </div>
             <div>
               <label style={labelStyle()}>Waktu Mulai</label>

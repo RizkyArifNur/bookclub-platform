@@ -72,6 +72,18 @@ export function usePublishStory() {
   })
 }
 
+export function useUpdateStory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; title?: string; content?: Record<string, unknown>; type?: string; visibility?: 'PUBLIC' | 'INTERNAL'; isAnonymous?: boolean }) =>
+      apiClient<Story>(`/stories/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    onSuccess: (_, { id }) => {
+      qc.invalidateQueries({ queryKey: storyKeys.detail(id) })
+      qc.invalidateQueries({ queryKey: storyKeys.feed() })
+    },
+  })
+}
+
 export function useReactToStory() {
   const qc = useQueryClient()
   return useMutation({

@@ -6,9 +6,10 @@ import { Fleuron }   from '../components/ui/Fleuron'
 import { Rule }      from '../components/ui/Rule'
 import { TabBar }    from '../components/ui/TabBar'
 import { StoryCard } from '../components/story/StoryCard'
+import { FeaturedStorySkeleton, StoryCardSkeleton } from '../components/ui/skeletons'
 
 export default function HomePage() {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useStoriesFeed()
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useStoriesFeed()
   const pages   = data?.pages ?? []
   const stories = pages.flatMap(p => p.stories)
   const featured = stories[0]
@@ -16,7 +17,8 @@ export default function HomePage() {
   return (
     <div style={{ minHeight: '100svh', background: 'var(--paper)', paddingTop: 0, paddingBottom: 88 }}>
       <Masthead />
-      {featured && (
+      {isLoading && <FeaturedStorySkeleton />}
+      {!isLoading && featured && (
         <Link href={`/stories/${featured.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
           <div style={{ padding: '22px 22px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
@@ -46,6 +48,7 @@ export default function HomePage() {
           <span className="smallcaps" style={{ fontSize: 11 }}>Lembaran Baru</span>
         </div>
         <Rule thin style={{ marginBottom: 12 }} />
+        {isLoading && [0, 1, 2].map(i => <StoryCardSkeleton key={i} index={i} />)}
         {stories.slice(1).map((s, i) => (
           <Link key={s.id} href={`/stories/${s.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
             <StoryCard story={s} index={i} />

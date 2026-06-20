@@ -5,10 +5,12 @@ import { AdminShell } from '@/components/AdminShell'
 import { Avatar } from '@/components/ui/Avatar'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useAdminUserDetail, useUpdateUserStatus } from '@/lib/queries/users'
+import { useIsMobile } from '@/lib/useIsMobile'
 
 function MemberDetail({ id }: { id: string }) {
   const { data: user, isLoading } = useAdminUserDetail(id)
   const updateStatus = useUpdateUserStatus()
+  const isMobile = useIsMobile()
 
   if (isLoading || !user) {
     return (
@@ -30,7 +32,7 @@ function MemberDetail({ id }: { id: string }) {
     <AdminShell
       breadcrumb={`Pengelolaan · Anggota · ${user.name}`}
       action={
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {user.status !== 'ACTIVE' && (
             <button onClick={() => handleAction('ACTIVE')} style={{
               padding: '7px 12px', border: '0.5px solid var(--ink)',
@@ -90,7 +92,7 @@ function MemberDetail({ id }: { id: string }) {
               &ldquo;{user.bio}&rdquo;
             </p>
           )}
-          <div style={{ marginTop: 12, display: 'flex', gap: 24 }}>
+          <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, auto)', gap: isMobile ? '12px 24px' : 24 }}>
             {[
               ['Bergabung', new Date(user.createdAt).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })],
               ['Cerita', String(user._count.stories)],

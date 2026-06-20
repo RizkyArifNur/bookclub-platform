@@ -1,6 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api'
 
+export interface EventRsvp {
+  id: string
+  bookToBring: string | null
+  departureKecamatan: string | null
+  createdAt: string
+  user: { id: string; name: string; kecamatan: string | null; avatarUrl: string | null }
+}
+
 export interface AdminEvent {
   id: string
   title: string
@@ -44,6 +52,14 @@ export function useUpdateEvent() {
     mutationFn: ({ id, data }: { id: string; data: Partial<AdminEvent> }) =>
       apiClient(`/admin/events/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'events'] }),
+  })
+}
+
+export function useEventRsvps(id: string) {
+  return useQuery<EventRsvp[]>({
+    queryKey: ['admin', 'events', id, 'rsvps'],
+    queryFn: () => apiClient(`/events/${id}/rsvps`),
+    enabled: !!id,
   })
 }
 

@@ -4,12 +4,13 @@ import Link from 'next/link'
 import { useStoriesFeed } from '../../lib/queries/stories'
 import { Rule }   from '../../components/ui/Rule'
 import { TabBar } from '../../components/ui/TabBar'
+import { StoryListRowSkeleton } from '../../components/ui/skeletons'
 
 const TRENDING_TAGS = ['Cerpen', 'Puisi', 'Esai', 'Jepara', 'Alam', 'Keluarga', 'Cinta', 'Nostalgia']
 
 export default function ExplorePage() {
   const [query, setQuery] = useState('')
-  const { data } = useStoriesFeed()
+  const { data, isLoading } = useStoriesFeed()
   const allStories = data?.pages.flatMap(p => p.stories) ?? []
   const q = query.toLowerCase()
   const filtered = query
@@ -61,6 +62,7 @@ export default function ExplorePage() {
         )}
         {!query && <div className="smallcaps" style={{ marginBottom: 10 }}>Semua Cerita</div>}
         <Rule thin style={{ marginBottom: 12 }} />
+        {isLoading && [0, 1, 2, 3].map(i => <StoryListRowSkeleton key={i} />)}
         {filtered.map(s => (
           <Link key={s.id} href={`/stories/${s.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
             <div style={{ padding: '10px 0', borderBottom: '0.5px solid var(--border)' }}>

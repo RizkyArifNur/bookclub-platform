@@ -25,7 +25,8 @@ adminStoryRoutes.get('/', async (c) => {
       })
     : []
   const reportMap = Object.fromEntries(reportCounts.map(r => [r.targetId, r._count._all]))
-  return c.json(stories.map(s => ({ ...s, _count: { ...s._count, reports: reportMap[s.id] ?? 0 } })))
+  const result = stories.map(s => ({ ...s, _count: { ...s._count, reports: reportMap[s.id] ?? 0 } }))
+  return c.json({ stories: result, total: result.length, pages: 1 })
 })
 
 adminStoryRoutes.get('/:id', async (c) => {

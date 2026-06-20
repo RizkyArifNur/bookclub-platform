@@ -3,8 +3,8 @@ import './globals.css'
 import { Providers } from '@/components/providers'
 
 export const metadata: Metadata = {
-  title: 'Pustaka Admin',
-  description: 'Pengelolaan Bookdate Jepara',
+  title: 'Bookclub Jepara Admin',
+  description: 'Pengelolaan Bookclub Jepara',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

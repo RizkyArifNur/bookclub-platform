@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    if (user?.role === 'ADMIN') router.replace('/')
+    if (user) router.replace('/')
   }, [user, router])
 
   async function handleSignIn() {
@@ -41,9 +41,9 @@ export default function AdminLoginPage() {
       justifyContent: 'center', background: 'var(--paper)',
     }}>
       <div style={{ textAlign: 'center', maxWidth: 360 }}>
-        <div className="masthead" style={{ fontSize: 48, lineHeight: 1 }}>Pustaka</div>
+        <div className="masthead" style={{ fontSize: 48, lineHeight: 1 }}>Bookclub Jepara</div>
         <div className="smallcaps" style={{ marginTop: 6, marginBottom: 32 }}>
-          Admin · Bookdate Jepara
+          Admin
         </div>
         <hr className="rule" style={{ marginBottom: 32 }} />
         <button
@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
           marginTop: 20, fontFamily: 'var(--font-body)', fontSize: 13,
           fontStyle: 'italic', color: 'var(--ink-mute)',
         }}>
-          Hanya akun admin yang dapat mengakses halaman ini.
+          Masuk dengan akun Google untuk mengakses dasbor.
         </p>
       </div>
     </div>

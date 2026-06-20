@@ -3,6 +3,8 @@ import { useRouter } from 'next/navigation'
 import { useNotifications, useMarkAllRead } from '../../../lib/queries/notifications'
 import { Rule }   from '../../../components/ui/Rule'
 import { TabBar } from '../../../components/ui/TabBar'
+import { RequireAuth } from '../../../components/guards/RequireAuth'
+import { NotificationRowSkeleton } from '../../../components/ui/skeletons'
 
 export const dynamic = 'force-static'
 
@@ -23,6 +25,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter((n: any) => !n.read).length
 
   return (
+    <RequireAuth>
     <div style={{ minHeight: '100svh', background: 'var(--paper)', paddingBottom: 88 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 18px 8px' }}>
         <button onClick={() => router.back()} className="smallcaps" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink)' }}>
@@ -38,7 +41,7 @@ export default function NotificationsPage() {
       <Rule thin style={{ margin: '0 18px' }} />
 
       <div style={{ padding: '12px 22px 0' }}>
-        {isLoading && <p style={{ fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--ink-mute)' }}>Memuat...</p>}
+        {isLoading && [0, 1, 2].map(i => <NotificationRowSkeleton key={i} />)}
         {notifications.length === 0 && !isLoading && (
           <p style={{ fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--ink-mute)', textAlign: 'center', marginTop: 40 }}>
             Tidak ada notifikasi.
@@ -65,5 +68,6 @@ export default function NotificationsPage() {
 
       <TabBar />
     </div>
+    </RequireAuth>
   )
 }
