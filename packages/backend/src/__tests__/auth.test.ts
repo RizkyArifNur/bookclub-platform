@@ -7,6 +7,9 @@ const mockVerifyIdToken = mock(async (token: string) => {
   if (token === 'valid-firebase-token') {
     return { uid: 'firebase-uid-auth-test', email: 'auth@test.com', name: 'Auth Test', picture: undefined }
   }
+  if (token === 'valid-admin-token') {
+    return { uid: 'firebase-uid-admin-test', email: 'admin-allowed@test.com', name: 'Admin Test', picture: undefined }
+  }
   throw new Error('Invalid Firebase token')
 })
 mock.module('../lib/firebase', () => ({ firebaseAuth: { verifyIdToken: mockVerifyIdToken } }))
@@ -88,5 +91,38 @@ describe('Auth routes', () => {
       body: JSON.stringify({ idToken: 'valid-firebase-token' }),
     })
     expect(res.status).toBe(403)
+  })
+})
+
+describe('Auth routes — admin login', () => {
+  const originalAllowlist = process.env.ADMIN_ALLOWED_EMAILS
+
+  afterAll(async () => {
+    process.env.ADMIN_ALLOWED_EMAILS = originalAllowlist
+    await prisma.user.deleteMany({ where: { firebaseUid: 'firebase-uid-admin-test' } })
+  })
+
+  it('POST /auth/firebase/admin — returns 403 when email is not allowlisted', async () => {
+    process.env.ADMIN_ALLOWED_EMAILS = 'someone-else@test.com'
+    const res = await app.request('/api/v1/auth/firebase/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: 'valid-admin-token' }),
+    })
+    expect(res.status).toBe(403)
+    const count = await prisma.user.count({ where: { firebaseUid: 'firebase-uid-admin-test' } })
+    expect(count).toBe(0)
+  })
+
+  it('POST /auth/firebase/admin — creates ADMIN user when email is allowlisted', async () => {
+    process.env.ADMIN_ALLOWED_EMAILS = 'Admin-Allowed@test.com, other@test.com'
+    const res = await app.request('/api/v1/auth/firebase/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: 'valid-admin-token' }),
+    })
+    expect(res.status).toBe(200)
+    const body = await res.json() as { user: { role: string } }
+    expect(body.user.role).toBe('ADMIN')
   })
 })

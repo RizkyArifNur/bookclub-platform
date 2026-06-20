@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(idToken: string) {
     const res = await apiClient<{ accessToken: string; user: AdminUser }>(
-      '/auth/firebase',
+      '/auth/firebase/admin',
       { method: 'POST', body: JSON.stringify({ idToken }) },
     )
     localStorage.setItem('admin_token', res.accessToken)
