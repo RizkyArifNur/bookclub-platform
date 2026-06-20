@@ -10,7 +10,7 @@ stages:
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
 
 build-backend:
   extends: .build-image
@@ -61,7 +61,7 @@ build-admin-web:
   before_script:
     - apk add --no-cache curl
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
 
 deploy-backend:
   extends: .dokploy-redeploy
