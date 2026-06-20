@@ -13,10 +13,10 @@ export interface AdminEvent {
   id: string
   title: string
   description: string
-  location: string
-  posterUrl: string | null
+  location?: string | null
+  posterUrl?: string | null
   startTime: string
-  maxRsvp: number | null
+  maxRsvp?: number | null
   status: string
   createdAt: string
   _count: { rsvps: number }

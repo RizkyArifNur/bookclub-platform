@@ -44,7 +44,7 @@ function EditEventForm({ id }: { id: string }) {
     setForm({
       title: event.title,
       description: event.description,
-      location: event.location,
+      location: event.location ?? '',
       startTime: new Date(event.startTime).toISOString().slice(0, 16),
       maxRsvp: event.maxRsvp ? String(event.maxRsvp) : '',
       posterUrl: event.posterUrl ?? '',

@@ -1,0 +1,94 @@
+stages:
+  - build
+  - deploy
+
+.build-image:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+build-backend:
+  extends: .build-image
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/backend
+  script:
+    - docker build -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" packages/backend
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
+
+build-member-web:
+  extends: .build-image
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/member-web
+  script:
+    - >
+      docker build
+      --build-arg NEXT_PUBLIC_API_URL="$MEMBER_NEXT_PUBLIC_API_URL"
+      --build-arg NEXT_PUBLIC_FIREBASE_API_KEY="$NEXT_PUBLIC_FIREBASE_API_KEY"
+      --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"
+      --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID="$NEXT_PUBLIC_FIREBASE_PROJECT_ID"
+      --build-arg NEXT_PUBLIC_FIREBASE_APP_ID="$NEXT_PUBLIC_FIREBASE_APP_ID"
+      -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest"
+      packages/member-web
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
+
+build-admin-web:
+  extends: .build-image
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE/admin-web
+  script:
+    - >
+      docker build
+      --build-arg NEXT_PUBLIC_API_URL="$ADMIN_NEXT_PUBLIC_API_URL"
+      --build-arg NEXT_PUBLIC_FIREBASE_API_KEY="$NEXT_PUBLIC_FIREBASE_API_KEY"
+      --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"
+      --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID="$NEXT_PUBLIC_FIREBASE_PROJECT_ID"
+      --build-arg NEXT_PUBLIC_FIREBASE_APP_ID="$NEXT_PUBLIC_FIREBASE_APP_ID"
+      -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest"
+      packages/admin-web
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
+
+.dokploy-redeploy:
+  stage: deploy
+  image: alpine:3
+  before_script:
+    - apk add --no-cache curl
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy-backend:
+  extends: .dokploy-redeploy
+  needs: ["build-backend"]
+  script:
+    - >
+      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      -H "x-api-key: $DOKPLOY_API_KEY"
+      -H "Content-Type: application/json"
+      -d '{"applicationId": "gpmf22JYTH0WUfQD2ERVm"}'
+
+deploy-member-web:
+  extends: .dokploy-redeploy
+  needs: ["build-member-web"]
+  script:
+    - >
+      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      -H "x-api-key: $DOKPLOY_API_KEY"
+      -H "Content-Type: application/json"
+      -d '{"applicationId": "Ntp7AX3C21Z49DJvT9byu"}'
+
+deploy-admin-web:
+  extends: .dokploy-redeploy
+  needs: ["build-admin-web"]
+  script:
+    - >
+      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      -H "x-api-key: $DOKPLOY_API_KEY"
+      -H "Content-Type: application/json"
+      -d '{"applicationId": "YOhZDjAJSzPgbVyJwIpRT"}'
