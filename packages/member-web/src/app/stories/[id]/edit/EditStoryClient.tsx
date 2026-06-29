@@ -45,7 +45,7 @@ function EditStoryForm({ id }: { id: string }) {
     return <div style={{ minHeight: '100svh', background: 'var(--paper)' }} />
   }
 
-  if (user && story.author.id !== user.id) {
+  if (user && !story.isOwnedByMe) {
     return (
       <div style={{ minHeight: '100svh', background: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <p style={{ fontFamily: 'var(--font-body)', fontStyle: 'italic', color: 'var(--ink-mute)' }}>

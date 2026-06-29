@@ -3,7 +3,7 @@ import { apiClient } from '../api'
 
 export type Story = {
   id: string; title: string; content: Record<string, unknown>; type: string; status: string
-  visibility: 'PUBLIC' | 'INTERNAL'; isAnonymous: boolean
+  visibility: 'PUBLIC' | 'INTERNAL'; isAnonymous: boolean; isOwnedByMe: boolean
   readMinutes: number; publishedAt: string | null; createdAt: string
   author: { id: string | null; name: string; avatarUrl?: string | null; kecamatan?: string | null }
   _count: { reactions: number; comments: number; highlights: number }

@@ -76,7 +76,7 @@ storyRoutes.get('/:id', optionalAuth, async (c) => {
   if (story.visibility === 'INTERNAL' && !userId) {
     return c.json({ error: 'Masuk untuk membaca tulisan ini', requiresAuth: true }, 403)
   }
-  return c.json(maskStory(story))
+  return c.json({ ...maskStory(story), isOwnedByMe: userId ? story.authorId === userId : false })
 })
 
 storyRoutes.patch(

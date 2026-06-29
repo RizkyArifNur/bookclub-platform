@@ -117,7 +117,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
           ← Kembali
         </button>
         <span className="masthead" style={{ fontSize: 14, letterSpacing: '0.04em' }}>Bookclub Jepara</span>
-        {user && story.author.id === user.id ? (
+        {user && story.isOwnedByMe ? (
           <button
             onClick={() => router.push(`/stories/${id}/edit`)}
             className="smallcaps"
@@ -164,7 +164,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
             <span style={{ fontFamily: 'var(--font-meta)', fontSize: 11 }}>{story._count.reactions} apresiasi</span>
           </button>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-            {user && story.author.id && user.id !== story.author.id && (
+            {user && !story.isOwnedByMe && (
               <button
                 onClick={() => setReportTarget({ type: 'STORY', id: story.id })}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-faint)', letterSpacing: '0.04em' }}
