@@ -11,6 +11,7 @@ import { CommentComposer }          from '../../../components/story/CommentCompo
 import { CommentThread }            from '../../../components/story/CommentThread'
 import { HighlightCommentSection }  from '../../../components/story/HighlightCommentSection'
 import { ReportModal } from '../../../components/story/ReportModal'
+import { DeleteConfirmModal } from '../../../components/story/DeleteConfirmModal'
 import { RichContent } from '../../../components/editor/RichContent'
 import { StoryDetailSkeleton } from '../../../components/ui/skeletons'
 
@@ -30,7 +31,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
   const deleteMutation      = useDeleteStory()
 
   const [composerMode, setComposerMode]       = useState<null | 'story' | 'highlight'>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: 'STORY' | 'COMMENT'; id: string } | null>(null)
   const [pendingSelection, setPending]         = useState<any>(null)
   const [pendingHighlightId, setPendingHlId]  = useState<string | null>(null)
@@ -120,43 +121,22 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         </button>
         <span className="masthead" style={{ fontSize: 14, letterSpacing: '0.04em' }}>Bookclub Jepara</span>
         {user && story.isOwnedByMe ? (
-          confirmingDelete ? (
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span style={{ fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
-              <button
-                onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/'), onError: () => setConfirmingDelete(false) })}
-                disabled={deleteMutation.isPending}
-                className="smallcaps"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--brick)' }}
-              >
-                Ya, Hapus
-              </button>
-              <button
-                onClick={() => setConfirmingDelete(false)}
-                className="smallcaps"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--ink-mute)' }}
-              >
-                Batal
-              </button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <button
-                onClick={() => router.push(`/stories/${id}/edit`)}
-                className="smallcaps"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
-              >
-                ✎ Sunting
-              </button>
-              <button
-                onClick={() => setConfirmingDelete(true)}
-                className="smallcaps"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)' }}
-              >
-                × Hapus
-              </button>
-            </div>
-          )
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <button
+              onClick={() => router.push(`/stories/${id}/edit`)}
+              className="smallcaps"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)', padding: '8px 12px', minHeight: 36 }}
+            >
+              ✎ Sunting
+            </button>
+            <button
+              onClick={() => setShowDeleteModal(true)}
+              className="smallcaps"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, color: 'var(--ink-mute)', padding: '8px 12px', minHeight: 36 }}
+            >
+              × Hapus
+            </button>
+          </div>
         ) : (
           <div />
         )}
@@ -309,6 +289,17 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
           targetId={reportTarget.id}
           storyId={id}
           onClose={() => setReportTarget(null)}
+        />
+      )}
+      {showDeleteModal && (
+        <DeleteConfirmModal
+          storyTitle={story.title}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={() => deleteMutation.mutate(id, {
+            onSuccess: () => router.push('/'),
+            onError: () => setShowDeleteModal(false),
+          })}
+          isPending={deleteMutation.isPending}
         />
       )}
       <TabBar />
