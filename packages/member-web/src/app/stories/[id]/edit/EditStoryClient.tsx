@@ -6,6 +6,7 @@ import { useAuth } from '../../../../lib/auth'
 import { Rule } from '../../../../components/ui/Rule'
 import { RichEditor } from '../../../../components/editor/RichEditor'
 import { RequireAuth } from '../../../../components/guards/RequireAuth'
+import { DeleteConfirmModal } from '../../../../components/story/DeleteConfirmModal'
 import type { Editor } from '@tiptap/react'
 
 function EditStoryForm({ id }: { id: string }) {
@@ -15,7 +16,7 @@ function EditStoryForm({ id }: { id: string }) {
   const update  = useUpdateStory()
   const publish = usePublishStory()
   const deleteMutation = useDeleteStory()
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const [title,       setTitle]       = useState('')
   const [type,        setType]        = useState('CERPEN')
@@ -105,35 +106,25 @@ function EditStoryForm({ id }: { id: string }) {
       </div>
 
       <div style={{ padding: '32px 22px 24px' }}>
-        {confirmingDelete ? (
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
-            <button
-              onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/me'), onError: () => setConfirmingDelete(false) })}
-              disabled={deleteMutation.isPending}
-              className="smallcaps"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
-            >
-              Ya, Hapus
-            </button>
-            <button
-              onClick={() => setConfirmingDelete(false)}
-              className="smallcaps"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)' }}
-            >
-              Batal
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="smallcaps"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)', padding: 0 }}
-          >
-            × Hapus Cerita
-          </button>
-        )}
+        <button
+          onClick={() => setShowDeleteModal(true)}
+          className="smallcaps"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, color: 'var(--ink-mute)', padding: '8px 12px', minHeight: 36 }}
+        >
+          × Hapus Cerita
+        </button>
       </div>
+      {showDeleteModal && (
+        <DeleteConfirmModal
+          storyTitle={story.title}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={() => deleteMutation.mutate(id, {
+            onSuccess: () => router.push('/me'),
+            onError: () => setShowDeleteModal(false),
+          })}
+          isPending={deleteMutation.isPending}
+        />
+      )}
     </div>
   )
 }
