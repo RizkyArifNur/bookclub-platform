@@ -8,16 +8,18 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    if (token === null && typeof window !== 'undefined') {
-      const stored = localStorage.getItem('admin_token')
-      if (!stored) {
-        router.replace('/login')
-        return
-      }
+    if (typeof window === 'undefined') return
+    const stored = localStorage.getItem('admin_token')
+    if (!stored) {
+      router.replace('/login')
+      return
+    }
+    if (user && user.role !== 'ADMIN') {
+      router.replace('/login')
     }
   }, [user, token, router])
 
-  if (!user) return null
+  if (!user || user.role !== 'ADMIN') return null
 
   return <>{children}</>
 }

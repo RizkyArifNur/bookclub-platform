@@ -93,13 +93,17 @@ userRoutes.get('/:id/shelf', async (c) => {
       where:   { userId },
       include: {
         story: {
-          select: { id: true, title: true, author: { select: { name: true } }, type: true, readMinutes: true },
+          select: { id: true, title: true, isAnonymous: true, author: { select: { name: true } }, type: true, readMinutes: true },
         },
       },
       orderBy: { readAt: 'desc' },
     }),
   ])
-  return c.json({ books, storyReads })
+  const maskedStoryReads = storyReads.map(r => ({
+    ...r,
+    story: { ...r.story, author: r.story.isAnonymous ? { name: 'Anonim' } : r.story.author },
+  }))
+  return c.json({ books, storyReads: maskedStoryReads })
 })
 
 userRoutes.get('/:id/followers', requireAuth, async (c) => {
