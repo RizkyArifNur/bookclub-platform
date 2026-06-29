@@ -1,7 +1,7 @@
 'use client'
 import { useState, use } from 'react'
 import { useRouter }   from 'next/navigation'
-import { useStory, useStoryHighlights, useStoryComments, useReactToStory, useMarkRead, useCreateHighlight, useCreateStoryComment, useCreateHighlightComment } from '../../../lib/queries/stories'
+import { useStory, useStoryHighlights, useStoryComments, useReactToStory, useMarkRead, useCreateHighlight, useCreateStoryComment, useCreateHighlightComment, useDeleteStory } from '../../../lib/queries/stories'
 import { useAuth }          from '../../../lib/auth'
 import { Fleuron }          from '../../../components/ui/Fleuron'
 import { Rule }             from '../../../components/ui/Rule'
@@ -27,8 +27,10 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
   const addHighlight        = useCreateHighlight()
   const addComment          = useCreateStoryComment()
   const addHighlightComment = useCreateHighlightComment()
+  const deleteMutation      = useDeleteStory()
 
   const [composerMode, setComposerMode]       = useState<null | 'story' | 'highlight'>(null)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [reportTarget, setReportTarget] = useState<{ type: 'STORY' | 'COMMENT'; id: string } | null>(null)
   const [pendingSelection, setPending]         = useState<any>(null)
   const [pendingHighlightId, setPendingHlId]  = useState<string | null>(null)
@@ -118,13 +120,43 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
         </button>
         <span className="masthead" style={{ fontSize: 14, letterSpacing: '0.04em' }}>Bookclub Jepara</span>
         {user && story.isOwnedByMe ? (
-          <button
-            onClick={() => router.push(`/stories/${id}/edit`)}
-            className="smallcaps"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
-          >
-            ✎ Sunting
-          </button>
+          confirmingDelete ? (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
+              <button
+                onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/') })}
+                disabled={deleteMutation.isPending}
+                className="smallcaps"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--brick)' }}
+              >
+                Ya, Hapus
+              </button>
+              <button
+                onClick={() => setConfirmingDelete(false)}
+                className="smallcaps"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--ink-mute)' }}
+              >
+                Batal
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <button
+                onClick={() => router.push(`/stories/${id}/edit`)}
+                className="smallcaps"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
+              >
+                ✎ Sunting
+              </button>
+              <button
+                onClick={() => setConfirmingDelete(true)}
+                className="smallcaps"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)' }}
+              >
+                × Hapus
+              </button>
+            </div>
+          )
         ) : (
           <div />
         )}
