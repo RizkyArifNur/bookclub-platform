@@ -151,3 +151,15 @@ export function useReportComment() {
       apiClient(`/stories/${storyId}/comments/${commentId}/report`, { method: 'POST', body: JSON.stringify({ reason }) }),
   })
 }
+
+export function useDeleteStory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiClient(`/stories/${id}`, { method: 'DELETE' }),
+    onSuccess: (_, id) => {
+      qc.invalidateQueries({ queryKey: storyKeys.feed() })
+      qc.removeQueries({ queryKey: storyKeys.detail(id) })
+    },
+  })
+}
