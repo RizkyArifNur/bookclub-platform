@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMe, useMeStories, useMyBooks, useAddBook, useDeleteBook, useUpdateProfile, useUserShelf, userKeys } from '../../lib/queries/users'
+import { useDeleteStory } from '../../lib/queries/stories'
 import { useAuth } from '../../lib/auth'
 import { useOnboarding } from '../../components/onboarding/OnboardingProvider'
 import { Avatar }  from '../../components/ui/Avatar'
@@ -31,11 +32,13 @@ export default function MePage() {
   const updateProfile = useUpdateProfile()
   const addBook       = useAddBook()
   const deleteBook    = useDeleteBook()
+  const deleteStory   = useDeleteStory()
   const { openOnboarding } = useOnboarding()
 
   const [editingLocation, setEditingLocation] = useState(false)
   const [kecamatan, setKecamatan] = useState('')
   const [bookInput, setBookInput] = useState('')
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
 
   const profile    = (me as any) ?? user ?? {}
   const storyReads = shelf?.storyReads ?? []
@@ -240,12 +243,44 @@ export default function MePage() {
               <div style={{ fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}>
                 {new Date(s.createdAt).toLocaleDateString('id-ID')} · {s._count?.reactions ?? 0} reaksi
               </div>
-              <button
-                onClick={() => router.push(`/stories/${s.id}/edit`)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--brick)', letterSpacing: '0.04em' }}
-              >
-                ✎ Sunting
-              </button>
+              {confirmingDeleteId === s.id ? (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <span style={{ fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
+                  <button
+                    onClick={() => deleteStory.mutate(s.id, {
+                      onSuccess: () => {
+                        qc.invalidateQueries({ queryKey: userKeys.meStories() })
+                        setConfirmingDeleteId(null)
+                      }
+                    })}
+                    disabled={deleteStory.isPending}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--brick)' }}
+                  >
+                    Ya
+                  </button>
+                  <button
+                    onClick={() => setConfirmingDeleteId(null)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                  <button
+                    onClick={() => router.push(`/stories/${s.id}/edit`)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--brick)', letterSpacing: '0.04em' }}
+                  >
+                    ✎ Sunting
+                  </button>
+                  <button
+                    onClick={() => setConfirmingDeleteId(s.id)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}
+                  >
+                    × Hapus
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ))}
