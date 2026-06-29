@@ -124,7 +124,7 @@ export default function StoryPage({ params }: { params: Promise<{ id: string }> 
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <span style={{ fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
               <button
-                onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/') })}
+                onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/'), onError: () => setConfirmingDelete(false) })}
                 disabled={deleteMutation.isPending}
                 className="smallcaps"
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--brick)' }}

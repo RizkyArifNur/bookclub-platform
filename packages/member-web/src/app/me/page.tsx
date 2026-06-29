@@ -251,15 +251,18 @@ export default function MePage() {
                       onSuccess: () => {
                         qc.invalidateQueries({ queryKey: userKeys.meStories() })
                         setConfirmingDeleteId(null)
-                      }
+                      },
+                      onError: () => setConfirmingDeleteId(null),
                     })}
-                    disabled={deleteStory.isPending}
+                    disabled={deleteStory.isPending && deleteStory.variables === s.id}
+                    className="smallcaps"
                     style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--brick)' }}
                   >
-                    Ya
+                    Ya, Hapus
                   </button>
                   <button
                     onClick={() => setConfirmingDeleteId(null)}
+                    className="smallcaps"
                     style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'var(--font-meta)', fontSize: 9, color: 'var(--ink-mute)' }}
                   >
                     Batal

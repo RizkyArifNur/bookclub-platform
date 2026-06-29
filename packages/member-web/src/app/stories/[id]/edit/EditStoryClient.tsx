@@ -109,7 +109,7 @@ function EditStoryForm({ id }: { id: string }) {
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <span style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
             <button
-              onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/me') })}
+              onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/me'), onError: () => setConfirmingDelete(false) })}
               disabled={deleteMutation.isPending}
               className="smallcaps"
               style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
