@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useState, use, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useStory, useUpdateStory, usePublishStory } from '../../../../lib/queries/stories'
+import { useStory, useUpdateStory, usePublishStory, useDeleteStory } from '../../../../lib/queries/stories'
 import { useAuth } from '../../../../lib/auth'
 import { Rule } from '../../../../components/ui/Rule'
 import { RichEditor } from '../../../../components/editor/RichEditor'
@@ -14,6 +14,8 @@ function EditStoryForm({ id }: { id: string }) {
   const { data: story, isLoading } = useStory(id)
   const update  = useUpdateStory()
   const publish = usePublishStory()
+  const deleteMutation = useDeleteStory()
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const [title,       setTitle]       = useState('')
   const [type,        setType]        = useState('CERPEN')
@@ -100,6 +102,37 @@ function EditStoryForm({ id }: { id: string }) {
           style={{ display: 'block', width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--ink)', paddingBottom: 8, marginBottom: 22, fontFamily: 'var(--font-display)', fontSize: 24, color: 'var(--ink)', outline: 'none', boxSizing: 'border-box' }}
         />
         <RichEditor onReady={handleReady} onUpdate={handleUpdate} initialContent={story.content} />
+      </div>
+
+      <div style={{ padding: '32px 22px 24px' }}>
+        {confirmingDelete ? (
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <span style={{ fontFamily: 'var(--font-meta)', fontSize: 10, color: 'var(--ink-mute)' }}>Yakin hapus?</span>
+            <button
+              onClick={() => deleteMutation.mutate(id, { onSuccess: () => router.push('/me') })}
+              disabled={deleteMutation.isPending}
+              className="smallcaps"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--brick)' }}
+            >
+              Ya, Hapus
+            </button>
+            <button
+              onClick={() => setConfirmingDelete(false)}
+              className="smallcaps"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)' }}
+            >
+              Batal
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="smallcaps"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10, color: 'var(--ink-mute)', padding: 0 }}
+          >
+            × Hapus Cerita
+          </button>
+        )}
       </div>
     </div>
   )
