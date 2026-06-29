@@ -20,7 +20,11 @@ adminEventRoutes.get('/', async (c) => {
     include: { _count: { select: { rsvps: true } } },
     orderBy: { startTime: 'desc' },
   })
-  return c.json(events)
+  const now = new Date()
+  return c.json(events.map(e => ({
+    ...e,
+    status: e.status === 'UPCOMING' && e.startTime < now ? 'PAST' : e.status,
+  })))
 })
 
 adminEventRoutes.post('/', zValidator('json', eventSchema), async (c) => {

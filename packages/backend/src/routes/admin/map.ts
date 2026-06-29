@@ -24,6 +24,6 @@ adminMapRoutes.get('/', async (c) => {
     }
   }
 
-  const data = JEPARA_KECAMATAN.map(name => ({ name, count: counts[name] ?? 0 }))
+  const data = JEPARA_KECAMATAN.map(name => ({ kecamatan: name, count: counts[name] ?? 0 }))
   return c.json(data)
 })
