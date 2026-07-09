@@ -15,16 +15,16 @@ export function TabBar() {
 
   return (
     <nav style={{
-      position:        'fixed',
+      position:       'fixed',
       bottom:          0,
       left:            0,
       right:           0,
-      background:      'var(--paper)',
-      borderTop:       '0.5px solid var(--ink)',
-      padding:         '8px 8px 22px',
-      display:         'flex',
-      justifyContent:  'space-around',
-      alignItems:      'center',
+      background:     'var(--paper)',
+      borderTop:      '1px solid var(--border)',
+      padding:        '8px 8px 22px',
+      display:        'flex',
+      justifyContent: 'space-around',
+      alignItems:     'center',
       zIndex:          50,
     }}>
       {tabs.map(t => {
@@ -34,29 +34,29 @@ export function TabBar() {
           return (
             <Link key={t.id} href={t.href} style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
               <div style={{
-                width: 46, height: 46, borderRadius: '50%',
-                background:   'var(--brick)',
-                color:        '#f5e9d8',
-                display:      'flex',
-                alignItems:   'center',
-                justifyContent: 'center',
-                boxShadow:    '0 4px 12px rgba(139,58,42,0.35)',
-                border:       '2px solid var(--paper)',
-                marginTop:    -22,
+                width: 48, height: 48, borderRadius: '50%',
+                background:      'var(--pink)',
+                color:           '#fff',
+                display:         'flex',
+                alignItems:      'center',
+                justifyContent:  'center',
+                boxShadow:       '0 6px 16px rgba(255,79,168,.4)',
+                border:          '3px solid var(--paper)',
+                marginTop:       -22,
               }}>
-                <Icon size={20} color="#f5e9d8" />
+                <Icon size={20} color="#fff" />
               </div>
             </Link>
           )
         }
         return (
           <Link key={t.id} href={t.href} style={{
-            display:       'flex',
-            flexDirection: 'column',
-            alignItems:    'center',
-            gap:           3,
-            color:         active ? 'var(--brick)' : 'var(--ink-mute)',
-            flex:          1,
+            display:        'flex',
+            flexDirection:  'column',
+            alignItems:     'center',
+            gap:             3,
+            color:          active ? 'var(--pink)' : '#b6b2a9',
+            flex:            1,
             textDecoration: 'none',
           }}>
             <Icon size={20} />

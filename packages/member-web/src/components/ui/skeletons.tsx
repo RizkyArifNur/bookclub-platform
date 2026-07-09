@@ -14,17 +14,11 @@ export function StoryCardSkeleton({ index }: { index: number }) {
   )
 }
 
-// Mirrors the home page's featured-story block
+// Mirrors the home page's hero card
 export function FeaturedStorySkeleton() {
   return (
-    <div style={{ padding: '22px 22px 0' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        <Skeleton width={100} height={10} />
-        <Skeleton width={90} height={10} />
-      </div>
-      <Skeleton width="85%" height={24} style={{ marginBottom: 8 }} />
-      <Skeleton width={140} height={10} />
-      <Skeleton width={160} height={10} style={{ marginTop: 8 }} />
+    <div style={{ padding: '14px 14px 0' }}>
+      <Skeleton height={300} borderRadius={24} />
     </div>
   )
 }
