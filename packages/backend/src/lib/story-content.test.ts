@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test'
-import { extractText, calcReadMinutes } from './story-content'
+import { extractText, calcReadMinutes, wordCount } from './story-content'
 
 const para = (text: string) => ({
   type: 'paragraph',
@@ -32,6 +32,21 @@ test('extractText: text node with marks', () => {
     }],
   }
   expect(extractText(doc).trim()).toBe('bold')
+})
+
+test('wordCount: empty document', () => {
+  const doc = { type: 'doc', content: [] }
+  expect(wordCount(doc)).toBe(0)
+})
+
+test('wordCount: single short paragraph', () => {
+  const doc = { type: 'doc', content: [para('Hello world')] }
+  expect(wordCount(doc)).toBe(2)
+})
+
+test('wordCount: multiple paragraphs', () => {
+  const doc = { type: 'doc', content: [para('Hello world'), para('Third word')] }
+  expect(wordCount(doc)).toBe(4)
 })
 
 test('calcReadMinutes: minimum 1 for short content', () => {
