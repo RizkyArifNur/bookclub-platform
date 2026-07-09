@@ -68,27 +68,27 @@ deploy-backend:
   needs: ["build-backend"]
   script:
     - >
-      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      curl --fail -X POST "$DOKPLOY_URL/api/application.redeploy"
       -H "x-api-key: $DOKPLOY_API_KEY"
       -H "Content-Type: application/json"
-      -d '{"applicationId": "gpmf22JYTH0WUfQD2ERVm"}'
+      -d "{\"applicationId\": \"$DOKPLOY_APP_BACKEND\"}"
 
 deploy-member-web:
   extends: .dokploy-redeploy
   needs: ["build-member-web"]
   script:
     - >
-      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      curl --fail -X POST "$DOKPLOY_URL/api/application.redeploy"
       -H "x-api-key: $DOKPLOY_API_KEY"
       -H "Content-Type: application/json"
-      -d '{"applicationId": "Ntp7AX3C21Z49DJvT9byu"}'
+      -d "{\"applicationId\": \"$DOKPLOY_APP_MEMBER\"}"
 
 deploy-admin-web:
   extends: .dokploy-redeploy
   needs: ["build-admin-web"]
   script:
     - >
-      curl --fail -X POST "https://dokploy.bookclubsjepara.org/api/application.redeploy"
+      curl --fail -X POST "$DOKPLOY_URL/api/application.redeploy"
       -H "x-api-key: $DOKPLOY_API_KEY"
       -H "Content-Type: application/json"
-      -d '{"applicationId": "YOhZDjAJSzPgbVyJwIpRT"}'
+      -d "{\"applicationId\": \"$DOKPLOY_APP_ADMIN\"}"
